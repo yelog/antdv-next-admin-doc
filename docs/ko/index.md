@@ -4,7 +4,7 @@ layout: home
 hero:
   name: Antdv Next Admin
   text: 현대적인 관리 시스템 스타터
-  tagline: Vue 3 + TypeScript + Ant Design Vue 기반의 즉시 사용 가능한 엔터프라이즈급 관리 시스템 솔루션
+  tagline: Vue 3, TypeScript, antdv-next 기반의 Starter로 업무용 앱을 시작하거나 전체 버전에서 예제를 살펴보세요
   image:
     src: /logo.png
     alt: Antdv Next Admin
@@ -18,8 +18,8 @@ hero:
 
 features:
   - icon: ⚡
-    title: Vue 3 + Vite
-    details: 최신 Vue 3 Composition API와 Vite 5 빌드 도구를 사용하여 최고의 개발 경험과 빌드 속도 제공
+    title: Vue 3.5 + Vite 8
+    details: Node.js 22.13 이상에서 개발용 모의 API와 실제 API를 전환하고 정적 데모도 빌드할 수 있습니다
   - icon: 🛡️
     title: TypeScript
     details: 엄격한 TypeScript 타입 체크, 완전한 타입 정의 제공으로 더 안전하고 효율적인 개발 실현
@@ -34,5 +34,5 @@ features:
     details: 설정 중심의 ProTable, ProForm, ProModal 컴포넌트로 관리 시스템 개발 효율성 대폭 향상
   - icon: 🌍
     title: 국제화
-    details: 내장 다국어 국제화 솔루션, 런타임 동적 언어 전환 지원, 더 많은 언어로의 확장이 쉬움
+    details: 실행 중에 중국어 간체, 영어, 일본어, 한국어로 전환할 수 있습니다
 ---

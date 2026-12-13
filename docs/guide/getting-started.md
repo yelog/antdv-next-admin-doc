@@ -1,117 +1,57 @@
 # 快速上手
 
-## 环境准备
+建议使用 Node.js 22.13+ 或更新的 LTS 版本、Git 和 npm。项目用 Vite 8 构建，CI 使用 pnpm 10。下面以 npm 为例。
 
-在开始之前，请确保你的开发环境满足以下要求：
-
-| 工具 | 版本要求 | 说明 |
-| --- | --- | --- |
-| Node.js | >= 16 | 推荐使用 LTS 版本 |
-| npm | >= 8 | 或使用 pnpm（推荐） |
-| Git | 最新版 | 版本控制 |
-
-::: tip 推荐
-建议使用 [pnpm](https://pnpm.io/) 作为包管理工具，安装速度更快、磁盘占用更少。
-
-```bash
-npm install -g pnpm
-```
-:::
-
-## 获取代码
+## 启动一个业务项目
 
 ```bash
 git clone https://github.com/yelog/antdv-next-admin.git
 cd antdv-next-admin
+npm ci
+npm run dev:starter
 ```
 
-## 安装依赖
+访问 [http://localhost:3000](http://localhost:3000)。Starter 保留登录、工作台、组织权限、系统管理和新增的业务模块，去掉示例中心与关于页。需要浏览全部示例时改用 `npm run dev`。
 
-```bash
-# 使用 pnpm（推荐）
-pnpm install
+开发 Mock 和静态 Demo 都提供演示账号。使用 `admin` / `123456` 检查全部功能，切换到 `user` / `123456` 查看普通用户的工作台。
 
-# 或使用 npm
-npm install
+## 四种运行模式
+
+| 模式 | 命令 | 数据来源和输出 |
+| --- | --- | --- |
+| 开发版 `.env.development` | `npm run dev` | 完整示例，默认使用 Vite 开发 Mock |
+| Starter `.env.starter` | `npm run dev:starter`、`npm run build:starter` | 本地默认使用开发 Mock，构建使用真实 API，默认同源 `/api`，输出 `dist-starter/` |
+| 完整生产版 `.env.production` | `npm run build` | 真实 API，发布前替换 `VITE_API_BASE_URL` 示例地址，输出 `dist/` |
+| 静态演示 `.env.demo` | `npm run build:demo` | 浏览器内 Mock，输出 `dist/` |
+
+## 用开发代理连接后端
+
+在项目根目录新建 `.env.starter.local`。完整开发版使用 `.env.development.local`。将目标地址换成本地后端地址，然后重启开发服务。
+
+```dotenv
+VITE_USE_MOCK=false
+VITE_DEMO_MODE=false
+VITE_API_BASE_URL=/api
+DEV_API_PROXY_TARGET=http://127.0.0.1:8080
 ```
 
-## 启动开发服务器
-
-```bash
-# 使用 pnpm
-pnpm dev
-
-# 或使用 npm
-npm run dev
-```
-
-启动成功后，浏览器访问 [http://localhost:3000](http://localhost:3000)。
-
-使用演示账号登录：
-- **管理员**：`admin` / `123456`（拥有全部权限）
-- **普通用户**：`user` / `123456`（有限权限）
+请求 `/api/users` 会转发到 `http://127.0.0.1:8080/api/users`。代理保留 `/api` 前缀，所以目标地址只写协议、主机和端口。登录页应不再显示演示账号。所有 `VITE_` 变量都可能进入客户端代码，请勿填写密钥。
 
 ## 构建与预览
 
-```bash
-# 类型检查
-pnpm type-check
+运行 `npm run type-check` 做类型检查。Starter 使用 `npm run build:starter` 构建，再用 `npm run preview:starter` 预览。完整版本和静态 Demo 使用 `npm run preview`，两者共用 `dist/`，请核对最后一次构建命令。
 
-# 生产构建
-pnpm build
+静态预览不启动开发代理或开发 Mock。发布 Starter 时，需要让网关把 `/api` 转发给后端，并将前端路由回退到 `index.html`。
 
-# 类型检查 + 生产构建
-pnpm build:check
+## 用接口样例生成页面
 
-# 预览构建产物
-pnpm preview
-```
-
-## 环境变量
-
-项目使用 `.env` 文件管理环境变量：
-
-| 文件 | 说明 |
-| --- | --- |
-| `.env` | 所有环境通用的基础变量 |
-| `.env.development` | 开发环境变量（Mock 模式） |
-| `.env.production` | 生产环境变量（静态部署配置） |
-
-### 关键变量
+用 `npm run dev` 启动完整版本，在 `/examples/generator` 粘贴脱敏分页响应或 OpenAPI 3 JSON。选择主键并核对四语标题、分页、筛选和权限。识别新样例时默认只读，确认写入接口后再启用增删改。下载配置，放在项目根目录。
 
 ```bash
-# 是否启用 Mock 数据
-VITE_USE_MOCK=true
-
-# API 基础路径
-# 开发环境：/api（使用 vite-plugin-mock-dev-server）
-# 生产环境：空（使用客户端 Mock 拦截器）或实际 API 地址
-VITE_API_BASE_URL=/api
+npm run generate:page -- asset-alias.json
 ```
 
-### 环境配置示例
-
-**开发环境** `.env.development`:
-```bash
-VITE_USE_MOCK=true
-VITE_API_BASE_URL=/api
-```
-
-**生产环境（静态部署）** `.env.production`:
-```bash
-VITE_USE_MOCK=true
-VITE_API_BASE_URL=
-```
-
-**生产环境（连接后端）** `.env.production`:
-```bash
-VITE_USE_MOCK=false
-VITE_API_BASE_URL=https://api.example.com
-```
-
-::: warning 注意
-修改环境变量后需要重启开发服务器才能生效。
-:::
+命令默认只预览。确认内容后追加 `--write` 创建源码，已有文件会保留。生成的页面可用于 Starter。输入数据会写入 Mock，请先脱敏。 [页面生成与验收](https://github.com/yelog/antdv-next-admin/blob/main/docs/page-generator.md)
 
 ## 下一步
 

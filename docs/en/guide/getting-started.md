@@ -1,98 +1,57 @@
 # Quick Start
 
-## Prerequisites
+Use Node.js 22.13+ or a newer LTS release, Git and npm. Vite 8 builds the app. CI uses pnpm 10. The commands below use npm.
 
-Make sure your development environment meets the following requirements:
-
-| Tool | Version | Note |
-| --- | --- | --- |
-| Node.js | >= 16 | LTS version recommended |
-| npm | >= 8 | Or use pnpm (recommended) |
-| Git | Latest | Version control |
-
-::: tip Recommendation
-We recommend using [pnpm](https://pnpm.io/) as your package manager for faster installs and less disk usage.
-
-```bash
-npm install -g pnpm
-```
-:::
-
-## Get the Code
+## Start a business application
 
 ```bash
 git clone https://github.com/yelog/antdv-next-admin.git
 cd antdv-next-admin
+npm ci
+npm run dev:starter
 ```
 
-## Install Dependencies
+Open [http://localhost:3000](http://localhost:3000). Starter includes sign-in, the workspace, organization and system management, and your own modules. It excludes Examples and About. Run `npm run dev` to explore the full example set.
 
-```bash
-# Using pnpm (recommended)
-pnpm install
+Development mocks and the static demo provide two accounts. Use `admin` / `123456` to try all features and `user` / `123456` to see a regular user's workspace.
 
-# Or using npm
-npm install
-```
+## Four modes
 
-## Start Dev Server
+| Mode | Commands | Data and output |
+| --- | --- | --- |
+| Development `.env.development` | `npm run dev` | All examples, served with Vite mock APIs by default |
+| Starter `.env.starter` | `npm run dev:starter`, `npm run build:starter` | Development mocks locally, real APIs in builds. Defaults to same-origin `/api` and outputs `dist-starter/` |
+| Full production `.env.production` | `npm run build` | Real APIs. Replace the sample `VITE_API_BASE_URL` before deployment. Outputs `dist/` |
+| Static demo `.env.demo` | `npm run build:demo` | In-browser mocks. Outputs `dist/` |
 
-```bash
-# Using pnpm
-pnpm dev
+## Connect a backend through the development proxy
 
-# Or using npm
-npm run dev
-```
+Create `.env.starter.local` at the project root. Use `.env.development.local` for the full development app. Set the target to your backend and restart the dev server.
 
-Once started, open [http://localhost:3000](http://localhost:3000) in your browser.
-
-Log in with the demo accounts:
-- **Admin**: `admin` / `123456` (full permissions)
-- **User**: `user` / `123456` (limited permissions)
-
-## Build & Preview
-
-```bash
-# Type check
-pnpm type-check
-
-# Production build
-pnpm build
-
-# Type check + production build
-pnpm build:check
-
-# Preview the build output
-pnpm preview
-```
-
-## Environment Variables
-
-The project uses `.env` files to manage environment variables:
-
-| File | Description |
-| --- | --- |
-| `.env` | Variables shared across all environments |
-| `.env.development` | Development environment variables |
-| `.env.production` | Production environment variables |
-
-### Key Variables
-
-```bash
-# Application title
-VITE_APP_TITLE=Antdv Next Admin
-
-# API base URL
+```dotenv
+VITE_USE_MOCK=false
+VITE_DEMO_MODE=false
 VITE_API_BASE_URL=/api
-
-# Enable mock data (enabled by default in development)
-VITE_USE_MOCK=true
+DEV_API_PROXY_TARGET=http://127.0.0.1:8080
 ```
 
-::: warning Note
-You need to restart the dev server after modifying environment variables.
-:::
+Vite forwards `/api/users` to `http://127.0.0.1:8080/api/users`. The proxy preserves `/api`, so the target should contain only the scheme, host and port. The sign-in page should no longer show demo accounts. Keep secrets out of `VITE_` variables because they can reach the client.
+
+## Build and preview
+
+Run `npm run type-check` to check types. For Starter, run `npm run build:starter` and then `npm run preview:starter`. The full build and the static demo both use `npm run preview` and write to `dist/`. Check which build ran last.
+
+Static previews run without the development proxy or dev mock server. When deploying Starter, route `/api` to the backend and use `index.html` as the fallback for frontend routes.
+
+## Generate a page from a sample response
+
+Run `npm run dev` and open `/examples/generator` in the full version. Paste a sanitized paginated response or OpenAPI 3 JSON. Review the key, translations, pagination, filters and permissions. Newly parsed samples are read-only until you confirm the write endpoints. Download the contract to the project root.
+
+```bash
+npm run generate:page -- asset-alias.json
+```
+
+Preview first, then append `--write` to create files. Existing files are preserved. The generated page works in Starter. Use synthetic data because the rows become mock fixtures. [Generation and testing guide](https://github.com/yelog/antdv-next-admin/blob/main/docs/page-generator.md)
 
 ## Next Steps
 

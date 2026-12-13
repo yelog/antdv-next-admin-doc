@@ -4,6 +4,28 @@
 
 Antdv Next Admin provides a flexible theming system using CSS variables and a Pinia Store for dynamic theme switching, supporting multiple color presets and light/dark modes.
 
+## Use current preferences as project defaults
+
+1. Choose the primary color, sidebar, layout and animation in Preferences. The current global light or dark mode setting is included.
+2. Click **Copy settings**. In `src/settings.ts` replace the object assigned to `defaultPreferences` with the copied JSON. Keep the `AppPreferences` type and the separate `appDefaultSettings` object for component defaults.
+3. Check the initial appearance in a fresh browser profile. Saved local preferences take priority. Existing users can select **Reset Settings** and confirm to apply the project defaults.
+
+The export contains only these nine fields. A custom color takes precedence over the preset. Clear `customPrimaryColor` to use the preset.
+
+```ts
+export const defaultPreferences: AppPreferences = {
+  themeMode: 'system',
+  primaryColor: 'blue',
+  customPrimaryColor: '',
+  sidebarTheme: 'light',
+  layoutMode: 'vertical',
+  pageAnimation: 'fade',
+  grayMode: false,
+  rememberTabState: true,
+  showLanguageSwitch: true,
+}
+```
+
 ## Theme Modes
 
 Three theme modes are supported:
@@ -12,7 +34,7 @@ Three theme modes are supported:
 | --- | --- |
 | `light` | Light mode |
 | `dark` | Dark mode (uses Ant Design `darkAlgorithm`) |
-| `auto` | Follows system preference |
+| `system` | Follows system preference |
 
 ### Switching Theme Mode
 
@@ -21,9 +43,9 @@ import { useThemeStore } from '@/stores/theme'
 
 const themeStore = useThemeStore()
 
-themeStore.setThemeMode('dark')   // Switch to dark
-themeStore.setThemeMode('light')  // Switch to light
-themeStore.setThemeMode('auto')   // Follow system
+themeStore.setTheme('dark')   // Switch to dark
+themeStore.setTheme('light')  // Switch to light
+themeStore.setTheme('system')   // Follow system
 ```
 
 ## Primary Colors
@@ -32,7 +54,7 @@ themeStore.setThemeMode('auto')   // Follow system
 
 | Color | Value | Note |
 | --- | --- | --- |
-| Blue | `#1677ff` | Default |
+| Blue | `#1890ff` | Default |
 | Green | `#52c41a` | — |
 | Purple | `#722ed1` | — |
 | Red | `#f5222d` | — |
@@ -42,71 +64,29 @@ themeStore.setThemeMode('auto')   // Follow system
 ### Setting Primary Color
 
 ```typescript
-themeStore.setPrimaryColor('#1677ff')  // Any valid color value
+import { useSettingsStore } from '@/stores/settings'
+
+const settings = useSettingsStore()
+settings.setPrimaryColor('purple')
+settings.setCustomPrimaryColor('#0f766e')
 ```
 
 ## CSS Variables
 
-The core of the theme system is the 100+ CSS design tokens defined in `src/assets/styles/variables.css`:
-
-```css
-:root {
-  /* Primary color */
-  --ant-primary-color: #1677ff;
-
-  /* Background */
-  --bg-color: #ffffff;
-  --bg-color-secondary: #f5f5f5;
-
-  /* Text */
-  --text-color: rgba(0, 0, 0, 0.88);
-  --text-color-secondary: rgba(0, 0, 0, 0.65);
-
-  /* Sidebar */
-  --sidebar-bg-color: #001529;
-  --sidebar-text-color: rgba(255, 255, 255, 0.65);
-
-  /* More variables... */
-}
-```
-
-The Theme Store dynamically updates CSS variables on `document.documentElement` when the theme changes.
-
-### Using CSS Variables
-
-Use them directly in component styles:
+Use the color tokens from `src/assets/styles/variables.css` in component styles. `useThemeStore` toggles `.dark` on the root element. `useSettingsStore` switches presets via `data-primary-color` or generates a palette from a custom color.
 
 ```css
 .my-component {
-  background-color: var(--bg-color);
-  color: var(--text-color);
-  border: 1px solid var(--border-color);
+  background-color: var(--color-bg-container);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
 }
 ```
 
-::: tip Best Practice
-Prefer CSS variables over hardcoded color values to ensure components render correctly in all theme modes.
-:::
-
 ## Sidebar Theme
 
-The sidebar supports an independent light/dark theme, separate from the global theme mode:
-
-- **Dark sidebar**: Deep blue background (`#001529`), pairs well with light main content
-- **Light sidebar**: White background for a more unified look
-
-Sidebar theming is controlled via dedicated CSS variables (`--sidebar-bg-color`, `--sidebar-text-color`, etc.).
+The default `sidebarTheme: 'light'` uses `--color-bg-container` and `--color-text-primary`. Both colors follow global light and dark mode. Choose `dark` for a navy gradient and light text in either mode.
 
 ## Customization
 
-### Adding a New Preset Color
-
-Add the new color to the preset colors array in the Theme Store.
-
-### Modifying Default CSS Variables
-
-Edit `src/assets/styles/variables.css` to modify or add CSS variable definitions. All components using those variables will update automatically.
-
-### Ant Design Theming
-
-Dark mode uses Ant Design Vue's `darkAlgorithm`, ensuring all Ant Design components render correctly in dark mode.
+To add a preset, update `PrimaryColor` in `src/types/layout.ts`, `PRIMARY_COLOR_HEX_MAP` in `src/stores/settings.ts`, the palette in `src/assets/styles/variables.css` and the preset label and translations in Preferences.

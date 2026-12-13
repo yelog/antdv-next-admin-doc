@@ -60,6 +60,7 @@ const request: ProTableRequest = async (params) => {
 | `columns` | `ProTableColumn[]` | Required | Column definitions |
 | `request` | `ProTableRequest` | Required | Data fetching function |
 | `toolbar` | `ProTableToolbar` | — | Toolbar configuration |
+| `viewKey` | `'users' \| 'operationLogs'` | — | 현재 페이지의 내 보기 및 열 설정 활성화 |
 | `search` | `ProTableSearch \| false` | — | Search form config, `false` to hide |
 | `headerFilter` | `ProTableHeaderFilterConfig` | — | Header filter global config |
 | `pagination` | `ProTablePagination \| false` | Default pagination | Pagination config, `false` to hide |
@@ -287,6 +288,31 @@ Built-in tools:
 - **Density** — Toggle table density (large/middle/small)
 - **Column Settings** — Column visibility, ordering, and pinning
 
+## 내 보기와 필터 링크
+
+사용자 관리 페이지에서 `view-key="users"`를 지정하고 `request`와 `toolbar`를 설정합니다. `submitOnly: true`를 사용하면 페이지를 이동하거나 새로 고칠 때 제출한 필터를 그대로 사용합니다. 보기를 저장하거나 링크를 복사할 때는 마지막으로 성공한 조회 조건을 사용합니다.
+
+```vue
+<ProTable
+  view-key="users"
+  :columns="columns"
+  :request="fetchTableData"
+  :toolbar="{ title: $t('user.title') }"
+  :search="{ formItems: searchFormItems, submitOnly: true }"
+/>
+```
+
+| `viewKey` | 페이지 | 저장 및 공유할 수 있는 필터 |
+| --- | --- | --- |
+| `users` | `/organization/user` | `status` 값은 `active` 또는 `inactive` |
+| `operationLogs` | `/system/log`의 작업 로그 | `LOG_FILTER_VALUES`에 정의된 `module`, `action`, `status` 값과 유효한 `date`(`YYYY-MM-DD`) |
+
+- **저장 및 다시 열기**. 조회한 뒤 ‘보기’를 열고 이름을 입력해 저장합니다. 목록에서 선택하거나 `Ctrl+K`로 이름을 검색하면 첫 페이지부터 다시 조회합니다. 오늘 로그를 조회했다면 ‘열 때마다 오늘 날짜로 검색’을 선택할 수 있습니다.
+- **기기별 설정**. 열 순서, 표시 여부, 고정 위치, 너비, 행 번호와 밀도는 사이트의 `localStorage`에 계정, 페이지, 버전별로 자동 저장됩니다. 이름을 지정한 보기에는 저장 시점의 레이아웃과 허용된 필터가 포함됩니다. ‘기본 보기 복원’은 필터와 레이아웃을 초기화하며 저장한 보기는 유지합니다. 각 보기는 개별적으로 삭제할 수 있습니다.
+- **공유 범위**. `?view=...`는 현재 브라우저와 계정에 저장된 보기를 엽니다. ‘필터 링크 복사’로 공유하는 링크에는 `/system/log?status=fail&date=2026-01-01`처럼 위 표의 필터만 포함됩니다. 날짜는 고정되며 보기 ID, 이름, 레이아웃과 페이지 정보는 제외됩니다. 사용자 이름과 이메일 필터는 저장하거나 공유하지 않으므로 다시 열면 결과가 늘어날 수 있습니다.
+
+새 페이지를 추가하려면 `src/utils/tableViews.ts`의 `TABLE_VIEW_PATHS`에 고유 키와 경로를 등록하고 `shareableFilters`에서 허용할 필드와 값을 명시합니다. 먼저 권한에 따라 열을 구성하면 레이아웃 복원 시 사용할 수 없는 열은 제외됩니다. 전체 검색에는 접근 가능한 페이지의 보기만 표시됩니다. 링크를 받은 사람도 페이지 접근 권한이 있어야 하며, API에서 데이터 접근 권한을 별도로 확인해야 합니다.
+
 ## Events
 
 | Event | Params | Description |
@@ -298,7 +324,7 @@ Built-in tools:
 
 | Slot | Description |
 | --- | --- |
-| `toolbar-actions` | Custom actions area on toolbar right side |
+| `toolbar-actions` | 도구 모음 오른쪽 작업 영역. `fillSearchFields`, 마지막으로 성공한 조회의 `params`, 전체 결과 수 `total`, 로딩 상태 `loading`을 받습니다. 첫 조회가 성공할 때까지 `params`는 `undefined`입니다 |
 | `bodyCell` | Custom cell rendering |
 
 ## Built-in CRUD Modal

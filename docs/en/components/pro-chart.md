@@ -28,12 +28,12 @@ const barData = [
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `type` | `'line' \| 'bar' \| 'pie' \| 'donut' \| 'area' \| 'radar'` | — | Chart type, required |
-| `data` | `any[]` | — | Data array, required |
+| `data` | `{ name: string, value: number, max?: number }[]` | — | Data array, required |
 | `height` | `number \| string` | `300` | Chart area height |
 | `title` | `string` | — | Card title |
 | `subTitle` | `string` | — | Subtitle |
 | `loading` | `boolean` | `false` | Loading state |
-| `option` | `Record<string, any>` | — | ECharts option override for advanced customization |
+| `option` | `Record<string, unknown>` | — | ECharts option override for advanced customization |
 
 ## Data Formats
 
@@ -65,6 +65,39 @@ const data = [
   { name: 'Technology', value: 90, max: 100 },
 ]
 ```
+
+## Chart click event
+
+Listen for `@item-click` to receive the original ECharts `ECElementEvent`. For a single bar series, `dataIndex` identifies the day to open in the operation log. The axis shows a short date while the log page receives `YYYY-MM-DD`.
+
+```vue
+<script setup lang="ts">
+import type { ECElementEvent } from 'echarts/core'
+import { useRouter } from 'vue-router'
+import ProChart from '@/components/Pro/ProChart/index.vue'
+import { usePermission } from '@/composables/usePermission'
+
+const router = useRouter()
+const { can } = usePermission()
+const days = [
+  { date: '2026-05-01', value: 12 },
+  { date: '2026-05-02', value: 18 },
+]
+const data = days.map(({ date, value }) => ({ name: date.slice(5), value }))
+
+function openDay({ componentType, dataIndex }: ECElementEvent): void {
+  const day = days[dataIndex]
+  if (componentType !== 'series' || !day || !can('system.log.view')) return
+  void router.push({ path: '/system/log', query: { date: day.date } })
+}
+</script>
+
+<template>
+  <ProChart type="bar" :data="data" @item-click="openDay" />
+</template>
+```
+
+The workspace checks `system.log.view` and provides keyboard-accessible links for each day. A link still works when a bar has zero height.
 
 ## Slots
 

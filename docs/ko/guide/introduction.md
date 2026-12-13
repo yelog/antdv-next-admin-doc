@@ -2,17 +2,19 @@
 
 ## Antdv Next Admin이란
 
-**Antdv Next Admin**은 Vue 3 + TypeScript + Ant Design Vue를 기반으로 구축된 최신 관리 시스템 스캐폴드입니다. 바로 사용 가능한 엔터프라이즈급 백오피스 솔루션을 제공하며, 개발자가 기능적이고 뛰어난 사용자 경험을 가진 관리 시스템을 신속하게 구축할 수 있도록 지원합니다.
+**Antdv Next Admin**은 Vue 3, TypeScript, antdv-next 기반의 관리 화면 스캐폴드입니다. Starter에는 로그인, 작업 공간, 조직 및 권한 관리, 시스템 관리가 포함됩니다. 전체 버전에는 예제와 소개 페이지도 있습니다.
+
+Node.js 22.13 이상을 사용합니다. 업무용 프로젝트는 `npm run dev:starter`로 시작하고 전체 예제는 `npm run dev`로 확인합니다. 실제 API에 연결할 때는 `npm run build:starter` 또는 `npm run build`로 빌드합니다. 브라우저 모의 API를 쓰는 정적 데모에는 `npm run build:demo`를 사용합니다. 네 가지 모드와 개발 프록시 설정은 [빠른 시작](./getting-started)에서 확인하세요.
 
 ## 핵심 기능
 
 ### 최신 기술 스택
 
-- **Vue 3.4** — Composition API + `<script setup>` 문법 사용
-- **TypeScript 5** — 엄격한 타입 검사, 완전한 타입 정의
-- **Vite 5** — 초고속 개발 서버 및 빌드 도구
-- **Pinia** — 차세대 상태 관리(Setup Store 문법)
-- **Vue Router 4** — 동적 라우팅, 권한 필터링 지원
+- **Vue 3.5** — Composition API + `<script setup>` 문법 사용
+- **TypeScript 6** — 엄격한 타입 검사, 완전한 타입 정의
+- **Vite 8** — 초고속 개발 서버 및 빌드 도구
+- **Pinia 4** — 차세대 상태 관리(Setup Store 문법)
+- **Vue Router 5** — 동적 라우팅, 권한 필터링 지원
 
 ### 권한 관리
 
@@ -38,12 +40,12 @@
 - 6가지 프리셋 테마 컬러: 블루(기본), 그린, 퍼플, 레드, 오렌지, 시안
 - 라이트 / 다크 / 시스템 따라가기 3가지 모드
 - 사이드바 독립 라이트·다크 테마
+- [설정 복사](./theme)로 테마와 레이아웃 기본값 공유
 - 100+ CSS 디자인 변수
 
 ### 국제화
 
-- 중국어와 영어 내장
-- 런타임 동적 전환 지원
+- 실행 중에 중국어 간체, 영어, 일본어, 한국어로 전환할 수 있습니다
 - vue-i18n 기반, 새로운 언어 확장 용이
 
 ### 기타 기능
@@ -60,15 +62,15 @@
 
 | 기술 | 버전 | 설명 |
 | --- | --- | --- |
-| Vue | 3.4 | 프로그레시브 JavaScript 프레임워크 |
-| TypeScript | 5 | JavaScript 슈퍼셋, 정적 타입 |
-| Vite | 5 | 차세대 빌드 도구 |
-| Pinia | 2 | Vue 상태 관리 |
-| Vue Router | 4 | Vue 공식 라우터 |
+| Vue | 3.5 | 프로그레시브 JavaScript 프레임워크 |
+| TypeScript | 6 | JavaScript 슈퍼셋, 정적 타입 |
+| Vite | 8 | 차세대 빌드 도구 |
+| Pinia | 4 | Vue 상태 관리 |
+| Vue Router | 5 | Vue 공식 라우터 |
 | vue-i18n | 11 | 국제화 플러그인 |
-| antdv-next | 1.x | Ant Design Vue 컴포넌트 라이브러리 |
-| Axios | 1.6 | HTTP 요청 라이브러리 |
-| ECharts | 5 | 데이터 시각화 차트 |
+| antdv-next | 1.8 | Ant Design Vue 컴포넌트 라이브러리 |
+| Axios | 1.22 | HTTP 요청 라이브러리 |
+| ECharts | 6 | 데이터 시각화 차트 |
 | TipTap | 3 | 리치 텍스트 에디터 |
 
 ## 브라우저 호환성
@@ -83,6 +85,8 @@
 | Edge | >= 88 |
 
 ## 데모 계정
+
+개발용 모의 API와 정적 데모에서만 사용할 수 있습니다.
 
 | 계정 | 비밀번호 | 설명 |
 | --- | --- | --- |

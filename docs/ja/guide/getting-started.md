@@ -1,98 +1,57 @@
 # クイックスタート
 
-## 環境準備
+Node.js 22.13 以上の LTS 版、Git、npm を用意します。ビルドには Vite 8、CI には pnpm 10 を使用します。以下は npm の例です。
 
-開始する前に、開発環境が以下の要件を満たしていることを確認してください：
-
-| ツール | バージョン要件 | 説明 |
-| --- | --- | --- |
-| Node.js | >= 16 | LTS バージョンを推奨 |
-| npm | >= 8 | または pnpm を使用（推奨） |
-| Git | 最新版 | バージョン管理 |
-
-::: tip 推奨
-パッケージ管理ツールとして [pnpm](https://pnpm.io/) の使用を推奨します。インストール速度が速く、ディスク使用量が少なくなります。
-
-```bash
-npm install -g pnpm
-```
-:::
-
-## コードの取得
+## 業務アプリを起動する
 
 ```bash
 git clone https://github.com/yelog/antdv-next-admin.git
 cd antdv-next-admin
+npm ci
+npm run dev:starter
 ```
 
-## 依存関係のインストール
+[http://localhost:3000](http://localhost:3000) を開きます。Starter にはログイン、ワークスペース、組織と権限の管理、システム管理、追加した業務モジュールが含まれます。サンプル集と概要ページも見る場合は `npm run dev` で起動してください。
 
-```bash
-# pnpm を使用（推奨）
-pnpm install
+開発用モックと静的デモでは、`admin` / `123456` で全機能を、`user` / `123456` で一般ユーザーのワークスペースを確認できます。
 
-# または npm を使用
-npm install
+## 4 つのモード
+
+| モード | コマンド | データと出力先 |
+| --- | --- | --- |
+| 開発版 `.env.development` | `npm run dev` | 全サンプルを含み、既定で Vite の開発用モックを使用 |
+| Starter `.env.starter` | `npm run dev:starter`、`npm run build:starter` | 開発時は既定でモックを使用。ビルド後は実 API に接続。既定は同一オリジンの `/api`、出力先は `dist-starter/` |
+| 製品版 `.env.production` | `npm run build` | 実 API に接続。公開前に `VITE_API_BASE_URL` のサンプル値を変更。出力先は `dist/` |
+| 静的デモ `.env.demo` | `npm run build:demo` | ブラウザ内のモックを使用。出力先は `dist/` |
+
+## 開発用プロキシでバックエンドに接続する
+
+プロジェクト直下に `.env.starter.local` を作成します。全サンプルを含む開発版では `.env.development.local` を使います。転送先をバックエンドのアドレスに合わせて、開発サーバーを再起動します。
+
+```dotenv
+VITE_USE_MOCK=false
+VITE_DEMO_MODE=false
+VITE_API_BASE_URL=/api
+DEV_API_PROXY_TARGET=http://127.0.0.1:8080
 ```
 
-## 開発サーバーの起動
-
-```bash
-# pnpm を使用
-pnpm dev
-
-# または npm を使用
-npm run dev
-```
-
-起動が成功したら、ブラウザで [http://localhost:3000](http://localhost:3000) にアクセスします。
-
-デモアカウントでログイン：
-- **管理者**：`admin` / `123456`（全権限あり）
-- **一般ユーザー**：`user` / `123456`（限定権限）
+`/api/users` は `http://127.0.0.1:8080/api/users` に転送されます。プロキシは `/api` を保持するため、転送先にはスキーム、ホスト、ポートだけを指定します。ログイン画面からデモアカウントが消えたことを確認してください。`VITE_` 変数はクライアントに公開されるため、秘密情報を入れないでください。
 
 ## ビルドとプレビュー
 
-```bash
-# 型チェック
-pnpm type-check
+`npm run type-check` で型を検査します。Starter は `npm run build:starter` でビルドし、`npm run preview:starter` で確認します。製品版と静的デモはどちらも `dist/` を使用し、`npm run preview` で最後にビルドした内容を確認できます。
 
-# プロダクションビルド
-pnpm build
+静的プレビューでは開発用プロキシと開発用モックは動作しません。Starter の公開時にはゲートウェイで `/api` をバックエンドに転送し、フロントエンドのルートには `index.html` を返します。
 
-# 型チェック + プロダクションビルド
-pnpm build:check
+## API サンプルからページを生成
 
-# ビルド成果物のプレビュー
-pnpm preview
-```
-
-## 環境変数
-
-プロジェクトは `.env` ファイルで環境変数を管理します：
-
-| ファイル | 説明 |
-| --- | --- |
-| `.env` | すべての環境で共通の変数 |
-| `.env.development` | 開発環境変数 |
-| `.env.production` | プロダクション環境変数 |
-
-### 主要な変数
+完全版を `npm run dev` で起動し、`/examples/generator` で匿名化したページング応答または OpenAPI 3 JSON を貼り付けます。主キー、4 言語の表示名、ページング、検索項目、権限を確認します。新規解析時は読み取り専用です。書き込み API を確認してから編集を有効にし、設定をプロジェクト直下に保存します。
 
 ```bash
-# アプリケーションタイトル
-VITE_APP_TITLE=Antdv Next Admin
-
-# API ベースパス
-VITE_API_BASE_URL=/api
-
-# Mock データを有効化（開発環境ではデフォルトで有効）
-VITE_USE_MOCK=true
+npm run generate:page -- asset-alias.json
 ```
 
-::: warning 注意
-環境変数を変更した後は、開発サーバーを再起動する必要があります。
-:::
+まずプレビューし、`--write` を追加してファイルを作成します。既存ファイルは保持されます。生成したページは Starter でも動作します。入力データがモックに含まれるため、架空のデータを使ってください。 [ページ生成と検証](https://github.com/yelog/antdv-next-admin/blob/main/docs/page-generator.md)
 
 ## 次のステップ
 

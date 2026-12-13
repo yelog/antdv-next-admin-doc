@@ -38,6 +38,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
+      - name: Check documentation consistency
+        run: pnpm run docs:check
+
       - name: Build
         run: pnpm run build
 

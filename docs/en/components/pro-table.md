@@ -66,6 +66,7 @@ const request: ProTableRequest = async (params) => {
 | `columns` | `ProTableColumn[]` | Required | Column definitions |
 | `request` | `ProTableRequest` | Required | Data fetching function |
 | `toolbar` | `ProTableToolbar` | — | Toolbar configuration |
+| `viewKey` | `'users' \| 'operationLogs'` | — | Enable personal views and column preferences for this page |
 | `search` | `ProTableSearch \| false` | — | Search form config, `false` to hide |
 | `headerFilter` | `ProTableHeaderFilterConfig` | — | Header filter global config |
 | `pagination` | `ProTablePagination \| false` | Default pagination | Pagination config, `false` to hide |
@@ -325,6 +326,31 @@ Built-in tools:
 - **Density** — Toggle table density (large/middle/small)
 - **Column Settings** — Column visibility, ordering, and pinning
 
+## Personal views and filter links
+
+On the user management page, set `view-key="users"` and supply both `request` and `toolbar`. With `submitOnly: true`, pagination and refresh reuse submitted filters. Saving a view or copying a link uses the last successful query.
+
+```vue
+<ProTable
+  view-key="users"
+  :columns="columns"
+  :request="fetchTableData"
+  :toolbar="{ title: $t('user.title') }"
+  :search="{ formItems: searchFormItems, submitOnly: true }"
+/>
+```
+
+| `viewKey` | Page | Filters allowed in views and links |
+| --- | --- | --- |
+| `users` | `/organization/user` | `status` set to `active` or `inactive` |
+| `operationLogs` | Operation logs on `/system/log` | `module`, `action` and `status` values from `LOG_FILTER_VALUES`, plus a valid `date` in `YYYY-MM-DD` format |
+
+- **Save and reopen.** Run a search, open **Views**, enter a name and save. Choose a view from the list or search for its name with `Ctrl+K` to run it from page one. For logs filtered to today, you can opt to use the current date each time the view opens.
+- **Local preferences.** The site automatically stores column order, visibility, pinning, widths, row numbering and density in `localStorage`, scoped by account, page and version. Named views capture the layout and allowed filters. **Restore defaults** resets the layout and filters while keeping named views. You can delete views individually.
+- **Sharing.** A `?view=...` URL refers to a view in the current account and browser. **Copy filter link** includes only the filters listed above, as in `/system/log?status=fail&date=2026-01-01`. The link uses a fixed date and omits the view ID, name, layout and pagination. Views and links omit username and email filters, so reopening can return more rows.
+
+To support a new page, register its unique key and path in `TABLE_VIEW_PATHS` and explicitly allow its fields and values in `shareableFilters` in `src/utils/tableViews.ts`. Build columns according to permissions before restoring a layout. Restoration skips unavailable columns. Global search lists views for accessible pages only. Link recipients still need page access, and the API must enforce data permissions independently.
+
 ## Events
 
 | Event | Params | Description |
@@ -336,7 +362,7 @@ Built-in tools:
 
 | Slot | Description |
 | --- | --- |
-| `toolbar-actions` | Custom actions area on toolbar right side |
+| `toolbar-actions` | Right-hand toolbar actions. Receives `fillSearchFields`, the last successful query’s `params`, result count `total` and `loading`. Before the first successful load, `params` is `undefined` |
 | `bodyCell` | Custom cell rendering |
 
 ## Built-in CRUD Modal

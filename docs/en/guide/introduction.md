@@ -2,17 +2,19 @@
 
 ## What is Antdv Next Admin
 
-**Antdv Next Admin** is a modern admin scaffold built with Vue 3 + TypeScript + Ant Design Vue. It provides an out-of-the-box enterprise-grade admin solution to help developers quickly build fully-featured management systems with great user experience.
+**Antdv Next Admin** is an admin scaffold built with Vue 3, TypeScript and antdv-next. Starter includes sign-in, the workspace, organization and system management. The full app also includes Examples and About.
+
+Use Node.js 22.13+. Run `npm run dev:starter` to start your application or `npm run dev` to explore all examples. Build against a real API with `npm run build:starter` or `npm run build`. Use `npm run build:demo` for a static demo with browser mocks. [Quick Start](./getting-started) covers all four modes and the development proxy.
 
 ## Core Features
 
 ### Modern Tech Stack
 
-- **Vue 3.4** — Composition API with `<script setup>` syntax
-- **TypeScript 5** — Strict type checking with complete type definitions
-- **Vite 5** — Ultra-fast dev server and build tool
-- **Pinia** — Next-gen state management (Setup Store syntax)
-- **Vue Router 4** — Dynamic routing with permission filtering
+- **Vue 3.5** — Composition API with `<script setup>` syntax
+- **TypeScript 6** — Strict type checking with complete type definitions
+- **Vite 8** — Ultra-fast dev server and build tool
+- **Pinia 4** — Next-gen state management (Setup Store syntax)
+- **Vue Router 5** — Dynamic routing with permission filtering
 
 ### Permission System
 
@@ -38,12 +40,12 @@ Efficient configuration-driven components:
 - 6 preset theme colors: Blue (default), Green, Purple, Red, Orange, Cyan
 - Light / Dark / Auto modes
 - Independent sidebar theming
+- [Copy preferences](./theme) to set the project theme and layout defaults
 - 100+ CSS design tokens
 
 ### Internationalization
 
-- Built-in Chinese and English
-- Runtime language switching
+- Switch between Simplified Chinese, English, Japanese and Korean at runtime
 - Based on vue-i18n, easily extensible
 
 ### More Features
@@ -60,15 +62,15 @@ Efficient configuration-driven components:
 
 | Technology | Version | Description |
 | --- | --- | --- |
-| Vue | 3.4 | Progressive JavaScript framework |
-| TypeScript | 5 | Typed JavaScript superset |
-| Vite | 5 | Next-gen build tool |
-| Pinia | 2 | Vue state management |
-| Vue Router | 4 | Official Vue router |
+| Vue | 3.5 | Progressive JavaScript framework |
+| TypeScript | 6 | Typed JavaScript superset |
+| Vite | 8 | Next-gen build tool |
+| Pinia | 4 | Vue state management |
+| Vue Router | 5 | Official Vue router |
 | vue-i18n | 11 | Internationalization plugin |
-| antdv-next | 1.x | Ant Design Vue component library |
-| Axios | 1.6 | HTTP client |
-| ECharts | 5 | Data visualization |
+| antdv-next | 1.8 | Ant Design Vue component library |
+| Axios | 1.22 | HTTP client |
+| ECharts | 6 | Data visualization |
 | TipTap | 3 | Rich text editor |
 
 ## Browser Compatibility
@@ -83,6 +85,8 @@ Supports all modern browsers. IE is not supported.
 | Edge | >= 88 |
 
 ## Demo Accounts
+
+Available only with development mocks and the static demo.
 
 | Username | Password | Description |
 | --- | --- | --- |

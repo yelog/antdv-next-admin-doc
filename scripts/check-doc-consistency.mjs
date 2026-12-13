@@ -126,8 +126,33 @@ function collectPatternIssues() {
   return issues
 }
 
+function collectQuickStartIssues() {
+  const required = [
+    '22.13',
+    'npm run dev:starter',
+    'npm run build:starter',
+    'npm run build:demo',
+    'VITE_USE_MOCK=false',
+    'DEV_API_PROXY_TARGET',
+    'npm run generate:page',
+  ]
+  const issues = []
+  for (const locale of ['', 'en/', 'ja/', 'ko/']) {
+    const file = `docs/${locale}guide/getting-started.md`
+    const guide = readText(path.join(projectRoot, file))
+    for (const item of required) {
+      if (!guide.includes(item)) issues.push({ type: 'missing-setup', file, item })
+    }
+  }
+  return issues
+}
+
 function printIssues(issues) {
   for (const issue of issues) {
+    if (issue.type === 'missing-setup') {
+      console.error(`- [setup] ${issue.file} is missing ${issue.item}`)
+      continue
+    }
     if (issue.type === 'missing-link-target') {
       console.error(`- [link] ${issue.file} -> ${issue.link}`)
       continue
@@ -144,6 +169,7 @@ function printIssues(issues) {
 const allIssues = [
   ...collectNavLinkIssues(),
   ...collectPatternIssues(),
+  ...collectQuickStartIssues(),
 ]
 
 if (allIssues.length > 0) {

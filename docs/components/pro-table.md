@@ -66,6 +66,7 @@ const request: ProTableRequest = async (params) => {
 | `columns` | `ProTableColumn[]` | 必填 | 列配置 |
 | `request` | `ProTableRequest` | 必填 | 数据请求函数 |
 | `toolbar` | `ProTableToolbar` | — | 工具栏配置 |
+| `viewKey` | `'users' \| 'operationLogs'` | — | 启用当前页面的个人视图和列偏好 |
 | `search` | `ProTableSearch \| false` | — | 搜索表单配置，`false` 隐藏 |
 | `headerFilter` | `ProTableHeaderFilterConfig` | — | 表头筛选全局配置 |
 | `pagination` | `ProTablePagination \| false` | 默认分页 | 分页配置，`false` 隐藏 |
@@ -329,6 +330,31 @@ const toolbar: ProTableToolbar = {
 - **密度** — 切换表格密度（large/middle/small）
 - **列设置** — 列显示/隐藏、排序、固定
 
+## 个人视图与筛选链接
+
+在用户管理页配置 `view-key="users"`，同时提供 `request` 和 `toolbar`。设置 `submitOnly: true` 后，翻页和刷新会沿用已提交的条件。保存视图和复制链接使用最近一次成功查询的参数。
+
+```vue
+<ProTable
+  view-key="users"
+  :columns="columns"
+  :request="fetchTableData"
+  :toolbar="{ title: $t('user.title') }"
+  :search="{ formItems: searchFormItems, submitOnly: true }"
+/>
+```
+
+| `viewKey` | 页面 | 允许保存和分享的筛选条件 |
+| --- | --- | --- |
+| `users` | `/organization/user` | `status` 取 `active` 或 `inactive` |
+| `operationLogs` | `/system/log` 的操作日志 | `LOG_FILTER_VALUES` 中的 `module`、`action`、`status` 枚举值和有效的 `date`（`YYYY-MM-DD`） |
+
+- **保存和重开**。查询后打开「视图」，输入名称并保存。可从列表或 `Ctrl+K` 按名称打开，重新查询第一页。选择当天的日志时，还可勾选「每次打开时查询当天」。
+- **本机偏好**。列顺序、显隐、固定位置、列宽、序号列和密度自动保存到当前站点的 `localStorage`，按账号、页面和版本隔离。命名视图保存当时的布局和允许的筛选条件。「恢复默认视图」重置筛选和布局，保留命名视图。可单独删除任一视图。
+- **分享范围**。`?view=...` 只用于打开本机当前账号的视图。「复制筛选链接」只带上表中的条件，例如 `/system/log?status=fail&date=2026-01-01`。链接使用具体日期，省略视图 ID、名称、布局和分页。用户名、邮箱均不会作为筛选值保存或分享，因此重开时结果可能更多。
+
+接入新页面时，在 `src/utils/tableViews.ts` 的 `TABLE_VIEW_PATHS` 注册唯一键和路径，并为 `shareableFilters` 显式配置可用字段和值。页面应先根据权限生成列，恢复布局时会忽略已移除的列。全局搜索只展示当前账号可访问的页面，接收链接的人仍需拥有页面权限，接口应独立校验数据访问权限。
+
 ## Events
 
 | 事件 | 参数 | 说明 |
@@ -340,7 +366,7 @@ const toolbar: ProTableToolbar = {
 
 | 插槽名 | 说明 |
 | --- | --- |
-| `toolbar-actions` | 工具栏右侧自定义操作区域 |
+| `toolbar-actions` | 工具栏右侧操作区。提供 `fillSearchFields`、最近成功查询的 `params`、结果总数 `total` 和加载状态 `loading`。首次加载成功前 `params` 为 `undefined` |
 | `bodyCell` | 自定义单元格渲染 |
 
 ## 内置 CRUD 弹窗

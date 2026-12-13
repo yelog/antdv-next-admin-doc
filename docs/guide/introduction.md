@@ -2,17 +2,19 @@
 
 ## 什么是 Antdv Next Admin
 
-**Antdv Next Admin** 是一套基于 Vue 3 + TypeScript + Ant Design Vue 构建的现代化后台管理系统脚手架。它提供了开箱即用的企业级中后台解决方案，帮助开发者快速搭建功能完善、体验优良的管理系统。
+**Antdv Next Admin** 是基于 Vue 3、TypeScript 和 antdv-next 的后台脚手架。Starter 保留登录、工作台、组织权限和系统管理，完整版还包含示例中心和关于页。
+
+使用 Node.js 22.13+。运行 `npm run dev:starter` 启动业务项目，运行 `npm run dev` 查看完整示例。发布时用 `npm run build:starter` 或 `npm run build` 连接真实 API，用 `npm run build:demo` 生成内置浏览器 Mock 的静态演示。参见[快速上手](./getting-started)中的四种模式和开发代理配置。
 
 ## 核心特性
 
 ### 现代技术栈
 
-- **Vue 3.4** — 使用 Composition API + `<script setup>` 语法
-- **TypeScript 5** — 严格类型检查，完整的类型定义
-- **Vite 5** — 极速开发服务器和构建工具
-- **Pinia** — 下一代状态管理（Setup Store 语法）
-- **Vue Router 4** — 动态路由，支持权限过滤
+- **Vue 3.5** — 使用 Composition API + `<script setup>` 语法
+- **TypeScript 6** — 严格类型检查，完整的类型定义
+- **Vite 8** — 极速开发服务器和构建工具
+- **Pinia 4** — 下一代状态管理（Setup Store 语法）
+- **Vue Router 5** — 动态路由，支持权限过滤
 
 ### 权限管理
 
@@ -46,6 +48,7 @@
 - 6 种预设主题色：蓝色（默认）、绿色、紫色、红色、橙色、青色
 - 亮色 / 暗色 / 跟随系统 三种模式
 - 侧边栏独立深浅主题
+- 支持[复制偏好设置](./theme)，将当前主题和布局设为项目默认值
 - 100+ CSS 设计变量
 
 ### 国际化
@@ -68,15 +71,15 @@
 
 | 技术 | 版本 | 说明 |
 | --- | --- | --- |
-| Vue | 3.4 | 渐进式 JavaScript 框架 |
-| TypeScript | 5 | JavaScript 超集，静态类型 |
-| Vite | 5 | 下一代构建工具 |
-| Pinia | 2 | Vue 状态管理 |
-| Vue Router | 4 | Vue 官方路由 |
+| Vue | 3.5 | 渐进式 JavaScript 框架 |
+| TypeScript | 6 | JavaScript 超集，静态类型 |
+| Vite | 8 | 下一代构建工具 |
+| Pinia | 4 | Vue 状态管理 |
+| Vue Router | 5 | Vue 官方路由 |
 | vue-i18n | 11 | 国际化插件 |
-| antdv-next | 1.x | Ant Design Vue 组件库 |
-| Axios | 1.6 | HTTP 请求库 |
-| ECharts | 5 | 数据可视化图表 |
+| antdv-next | 1.8 | Ant Design Vue 组件库 |
+| Axios | 1.22 | HTTP 请求库 |
+| ECharts | 6 | 数据可视化图表 |
 | TipTap | 3 | 富文本编辑器 |
 | Milkdown | 7 | Markdown 编辑器（WYSIWYG） |
 
@@ -92,6 +95,8 @@
 | Edge | >= 88 |
 
 ## 演示账号
+
+仅适用于开发 Mock 和静态演示。
 
 | 账号 | 密码 | 说明 |
 | --- | --- | --- |

@@ -28,12 +28,12 @@ const barData = [
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `type` | `'line' \| 'bar' \| 'pie' \| 'donut' \| 'area' \| 'radar'` | — | Chart type, required |
-| `data` | `any[]` | — | Data array, required |
+| `data` | `{ name: string, value: number, max?: number }[]` | — | Data array, required |
 | `height` | `number \| string` | `300` | Chart area height |
 | `title` | `string` | — | Card title |
 | `subTitle` | `string` | — | Subtitle |
 | `loading` | `boolean` | `false` | Loading state |
-| `option` | `Record<string, any>` | — | ECharts option override for advanced customization |
+| `option` | `Record<string, unknown>` | — | ECharts option override for advanced customization |
 
 ## Data Formats
 
@@ -65,6 +65,39 @@ const data = [
   { name: 'Technology', value: 90, max: 100 },
 ]
 ```
+
+## グラフのクリックイベント
+
+テンプレートで `@item-click` を指定すると、ECharts の `ECElementEvent` を受け取れます。単一系列の棒グラフでは、`dataIndex` から対応する日付を取得できます。横軸は短い日付で表示し、操作ログには `YYYY-MM-DD` 形式で渡します。
+
+```vue
+<script setup lang="ts">
+import type { ECElementEvent } from 'echarts/core'
+import { useRouter } from 'vue-router'
+import ProChart from '@/components/Pro/ProChart/index.vue'
+import { usePermission } from '@/composables/usePermission'
+
+const router = useRouter()
+const { can } = usePermission()
+const days = [
+  { date: '2026-05-01', value: 12 },
+  { date: '2026-05-02', value: 18 },
+]
+const data = days.map(({ date, value }) => ({ name: date.slice(5), value }))
+
+function openDay({ componentType, dataIndex }: ECElementEvent): void {
+  const day = days[dataIndex]
+  if (componentType !== 'series' || !day || !can('system.log.view')) return
+  void router.push({ path: '/system/log', query: { date: day.date } })
+}
+</script>
+
+<template>
+  <ProChart type="bar" :data="data" @item-click="openDay" />
+</template>
+```
+
+ワークスペースでは `system.log.view` を確認し、キーボードで選べる日付リンクも表示します。件数が 0 の日でもリンクから操作ログを開けます。
 
 ## Slots
 

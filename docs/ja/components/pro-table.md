@@ -60,6 +60,7 @@ const request: ProTableRequest = async (params) => {
 | `columns` | `ProTableColumn[]` | Required | Column definitions |
 | `request` | `ProTableRequest` | Required | Data fetching function |
 | `toolbar` | `ProTableToolbar` | — | Toolbar configuration |
+| `viewKey` | `'users' \| 'operationLogs'` | — | このページのマイビューと列設定を有効にする |
 | `search` | `ProTableSearch \| false` | — | Search form config, `false` to hide |
 | `headerFilter` | `ProTableHeaderFilterConfig` | — | Header filter global config |
 | `pagination` | `ProTablePagination \| false` | Default pagination | Pagination config, `false` to hide |
@@ -287,6 +288,31 @@ Built-in tools:
 - **Density** — Toggle table density (large/middle/small)
 - **Column Settings** — Column visibility, ordering, and pinning
 
+## マイビューと検索条件の共有
+
+ユーザー管理ページで `view-key="users"` を指定し、`request` と `toolbar` を設定します。`submitOnly: true` を指定すると、ページ移動や再読み込みでは送信済みの条件を使います。ビューの保存とリンクのコピーには、最後に成功した検索の条件を使います。
+
+```vue
+<ProTable
+  view-key="users"
+  :columns="columns"
+  :request="fetchTableData"
+  :toolbar="{ title: $t('user.title') }"
+  :search="{ formItems: searchFormItems, submitOnly: true }"
+/>
+```
+
+| `viewKey` | ページ | 保存・共有できる検索条件 |
+| --- | --- | --- |
+| `users` | `/organization/user` | `status` は `active` または `inactive` |
+| `operationLogs` | `/system/log` の操作ログ | `LOG_FILTER_VALUES` で定義した `module`、`action`、`status` の値と、有効な `date`（`YYYY-MM-DD`） |
+
+- **保存と再表示**。検索後に「ビュー」を開き、名前を入力して保存します。一覧から選ぶか、`Ctrl+K` で名前を検索すると、1 ページ目から再検索します。当日のログを検索した場合は「開くたびに当日の日付で検索する」を選択できます。
+- **端末内の設定**。列の順序、表示・非表示、固定位置、幅、行番号、表示密度は、サイトの `localStorage` にアカウント、ページ、バージョン別に自動保存されます。名前付きビューには保存時のレイアウトと許可された検索条件が含まれます。「初期設定に戻す」で検索条件とレイアウトをリセットしてもビューは残ります。不要なビューは個別に削除できます。
+- **共有範囲**。`?view=...` は現在のブラウザーとアカウントで保存したビューを開きます。「検索条件のリンクをコピー」では、`/system/log?status=fail&date=2026-01-01` のように上表の条件だけを共有します。リンクは日付を固定し、ビュー ID、名前、レイアウト、ページ情報を除外します。ユーザー名とメールアドレスの検索条件は保存・共有されないため、再度開くと結果が増える場合があります。
+
+新しいページでは、`src/utils/tableViews.ts` の `TABLE_VIEW_PATHS` に固有のキーとパスを登録し、`shareableFilters` で許可する項目と値を明示します。先に権限に応じて列を定義すると、レイアウトの復元時に利用できない列は除外されます。グローバル検索にはアクセス可能なページのビューだけが表示されます。リンクを受け取った人にもページの閲覧権限が必要です。データへのアクセス権限は API 側でも検証してください。
+
 ## Events
 
 | Event | Params | Description |
@@ -298,7 +324,7 @@ Built-in tools:
 
 | Slot | Description |
 | --- | --- |
-| `toolbar-actions` | Custom actions area on toolbar right side |
+| `toolbar-actions` | ツールバー右側の操作領域。`fillSearchFields`、最後に成功した検索の `params`、結果の総数 `total`、読み込み状態 `loading` を受け取ります。最初の検索が成功するまで `params` は `undefined` です |
 | `bodyCell` | Custom cell rendering |
 
 ## Built-in CRUD Modal

@@ -4,7 +4,7 @@ layout: home
 hero:
   name: Antdv Next Admin
   text: 现代化后台管理系统脚手架
-  tagline: 基于 Vue 3 + TypeScript + Ant Design Vue，开箱即用的企业级中后台解决方案
+  tagline: 基于 Vue 3、TypeScript 和 antdv-next，可用 Starter 开始业务开发，也可运行完整版查看示例
   image:
     src: /logo.png
     alt: Antdv Next Admin
@@ -18,8 +18,8 @@ hero:
 
 features:
   - icon: ⚡
-    title: Vue 3 + Vite
-    details: 使用最新的 Vue 3 Composition API 和 Vite 5 构建工具，享受极致的开发体验和构建速度
+    title: Vue 3.5 + Vite 8
+    details: 使用 Node.js 22.13+，可在开发 Mock 和真实 API 之间切换，也可构建静态 Demo
   - icon: 🛡️
     title: TypeScript
     details: 严格的 TypeScript 类型检查，提供完整的类型定义，让开发更安全、更高效
@@ -34,5 +34,5 @@ features:
     details: 配置化驱动的 ProTable、ProForm、ProModal 组件，大幅提升中后台开发效率
   - icon: 🌍
     title: 国际化
-    details: 内置中英文国际化方案，支持运行时动态切换语言，轻松扩展更多语言
+    details: 内置简体中文、英文、日文和韩文，支持运行时切换
 ---
