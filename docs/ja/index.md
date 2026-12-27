@@ -4,7 +4,7 @@ layout: home
 hero:
   name: Antdv Next Admin
   text: モダンな管理システムスターター
-  tagline: Vue 3、TypeScript、antdv-next を採用。Starter で業務開発を始めるか、フル版でサンプルを確認できます
+  tagline: npm create antdv-next-admin でテンプレートを選び、ページング応答や OpenAPI から Vue の業務画面とテストを生成
   image:
     src: /logo.png
     alt: Antdv Next Admin
@@ -19,7 +19,7 @@ hero:
 features:
   - icon: ⚡
     title: Vue 3.5 + Vite 8
-    details: Node.js 22.13 以上で開発用モックと実 API を切り替え、静的デモもビルドできます
+    details: Node.js 22.18 以上で開発用モックと実 API を切り替え、静的デモもビルドできます
   - icon: 🛡️
     title: TypeScript
     details: 厳格な TypeScript 型チェック、完全な型定義を提供し、より安全で効率的な開発を実現

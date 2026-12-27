@@ -4,7 +4,7 @@
 
 **Antdv Next Admin** 是基于 Vue 3、TypeScript 和 antdv-next 的后台脚手架。Starter 保留登录、工作台、组织权限和系统管理，完整版还包含示例中心和关于页。
 
-使用 Node.js 22.13+。运行 `npm run dev:starter` 启动业务项目，运行 `npm run dev` 查看完整示例。发布时用 `npm run build:starter` 或 `npm run build` 连接真实 API，用 `npm run build:demo` 生成内置浏览器 Mock 的静态演示。参见[快速上手](./getting-started)中的四种模式和开发代理配置。
+建议使用 Node.js 22.18+ 或更新的 LTS 版本。用 `npm create antdv-next-admin` 选择 Minimal、Starter 或 Full，进入新项目后运行 `npm ci` 和 `npm run dev`。`npm run dev:starter` 仅用于原仓库。参见[快速上手](./getting-started)了解从源码创建、构建和配置开发代理的方法。
 
 ## 核心特性
 

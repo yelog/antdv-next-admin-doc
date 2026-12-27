@@ -4,7 +4,7 @@ layout: home
 hero:
   name: Antdv Next Admin
   text: Modern Admin Scaffold
-  tagline: Start a Vue 3, TypeScript and antdv-next project with Starter, or explore the examples in the full app
+  tagline: Choose a template with npm create antdv-next-admin, then generate a Vue page and tests from a paginated response or OpenAPI document
   image:
     src: /logo.png
     alt: Antdv Next Admin
@@ -19,7 +19,7 @@ hero:
 features:
   - icon: ⚡
     title: Vue 3.5 + Vite 8
-    details: Use Node.js 22.13+ to run with development mocks or a real API, or build a static demo
+    details: Use Node.js 22.18+ to run with development mocks or a real API, or build a static demo
   - icon: 🛡️
     title: TypeScript
     details: Strict TypeScript type checking with complete type definitions for safer and more productive development

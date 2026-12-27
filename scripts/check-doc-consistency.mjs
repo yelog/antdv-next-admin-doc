@@ -128,7 +128,16 @@ function collectPatternIssues() {
 
 function collectQuickStartIssues() {
   const required = [
-    '22.13',
+    '22.18',
+    'create-antdv-next-admin',
+    'npm create antdv-next-admin\n',
+    'npm create antdv-next-admin@latest my-admin -- --template starter',
+    'npm create antdv-next-admin@latest -- --help',
+    'cd my-admin\nnpm ci\nnpm run dev',
+    '{#from-source}',
+    'npm run create -- ../my-admin --template starter',
+    '--no-mock',
+    'orders-openapi.json',
     'npm run dev:starter',
     'npm run build:starter',
     'npm run build:demo',
@@ -139,9 +148,16 @@ function collectQuickStartIssues() {
   const issues = []
   for (const locale of ['', 'en/', 'ja/', 'ko/']) {
     const file = `docs/${locale}guide/getting-started.md`
-    const guide = readText(path.join(projectRoot, file))
+    const guide = readText(path.join(projectRoot, file)).replaceAll('\r\n', '\n')
     for (const item of required) {
       if (!guide.includes(item)) issues.push({ type: 'missing-setup', file, item })
+    }
+    for (const page of ['index.md', 'guide/introduction.md']) {
+      const file = `docs/${locale}${page}`
+      const text = readText(path.join(projectRoot, file))
+      for (const item of ['22.18', 'npm create antdv-next-admin']) {
+        if (!text.includes(item)) issues.push({ type: 'missing-setup', file, item })
+      }
     }
   }
   return issues

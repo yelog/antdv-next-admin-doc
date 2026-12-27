@@ -1,21 +1,66 @@
 # Quick Start
 
-Use Node.js 22.13+ or a newer LTS release, Git and npm. Vite 8 builds the app. CI uses pnpm 10. The commands below use npm.
+Use Node.js 22.18+ or a newer LTS release and npm. You only need Git to clone the source repository.
 
 ## Start a business application
+
+Run this command in the parent directory for your new project. npm runs the standalone `create-antdv-next-admin` tool without cloning the repository. If your registry does not yet have the package, [create the project from source](#from-source).
+
+```bash
+npm create antdv-next-admin
+```
+
+Choose a directory, template and features when prompted. The defaults create a `starter` project in `./my-admin`. The target directory must be new or empty.
+
+Alternatively, specify the directory and template in one command. Put the tool options after `--`. This example enables language switching with `--i18n`.
+
+```bash
+npm create antdv-next-admin@latest my-admin -- --template starter --i18n
+```
+
+After either command, install the dependencies in the new project and start the development server.
+
+```bash
+cd my-admin
+npm ci
+npm run dev
+```
+
+Replace `my-admin` with your chosen directory name. Open [http://localhost:3000](http://localhost:3000) when the server starts.
+
+Development mocks and the static demo provide two accounts. Use `admin` / `123456` to try all features and `user` / `123456` to see a regular user's workspace.
+
+## Templates and options
+
+| Template | Included |
+| --- | --- |
+| `minimal` | Vue, Vue Router, antdv-next and a basic layout without authentication or a generator |
+| `starter` (default) | Sign-in, permission checks, Pro components, system and organization management, a development-only generator, local mocks and an AI Skill. The default UI is Chinese |
+| `full` | All examples, four languages, charts and editors. Keep mocks to use `npm run build:demo` |
+
+Starter accepts `--i18n` (four languages), `--charts` (ECharts workspace) and `--editors` (TipTap, Milkdown and CodeMirror). Full requires all three for its examples. Both support `--no-mock` to connect to your backend and `--no-skills` to omit the agent guides.
+
+```bash
+npm create antdv-next-admin@latest ops -- --template starter --i18n --charts --no-mock
+npm create antdv-next-admin@latest -- --help
+```
+
+## Create from source {#from-source}
+
+To use local changes or unreleased templates, clone the repository with Git. You can skip installing dependencies in the checkout. Run `npm run create` for interactive setup or use these commands to create a Starter project next to the repository.
 
 ```bash
 git clone https://github.com/yelog/antdv-next-admin.git
 cd antdv-next-admin
+npm run create -- ../my-admin --template starter --i18n
+cd ../my-admin
 npm ci
-npm run dev:starter
+npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Starter includes sign-in, the workspace, organization and system management, and your own modules. It excludes Examples and About. Run `npm run dev` to explore the full example set.
+## Four modes in the source repository
 
-Development mocks and the static demo provide two accounts. Use `admin` / `123456` to try all features and `user` / `123456` to see a regular user's workspace.
-
-## Four modes
+To run the source repository itself, first run `npm ci` in the repository root.
 
 | Mode | Commands | Data and output |
 | --- | --- | --- |
@@ -26,7 +71,7 @@ Development mocks and the static demo provide two accounts. Use `admin` / `12345
 
 ## Connect a backend through the development proxy
 
-Create `.env.starter.local` at the project root. Use `.env.development.local` for the full development app. Set the target to your backend and restart the dev server.
+Use `.env.development.local` for standalone Starter, Full and the original `npm run dev` command. Use `.env.starter.local` for `npm run dev:starter` in the original checkout. Set your backend address and restart the dev server.
 
 ```dotenv
 VITE_USE_MOCK=false
@@ -39,19 +84,24 @@ Vite forwards `/api/users` to `http://127.0.0.1:8080/api/users`. The proxy prese
 
 ## Build and preview
 
-Run `npm run type-check` to check types. For Starter, run `npm run build:starter` and then `npm run preview:starter`. The full build and the static demo both use `npm run preview` and write to `dist/`. Check which build ran last.
+In a new project, run `npm run type-check`, `npm run build` and `npm run preview`. The output directory is `dist/`. In the original checkout, `npm run build:starter` and `npm run preview:starter` use `dist-starter/`. The full app and static demo share `dist/`.
 
 Static previews run without the development proxy or dev mock server. When deploying Starter, route `/api` to the backend and use `index.html` as the fallback for frontend routes.
 
 ## Generate a page from a sample response
 
-Run `npm run dev` and open `/examples/generator` in the full version. Paste a sanitized paginated response or OpenAPI 3 JSON. Review the key, translations, pagination, filters and permissions. Newly parsed samples are read-only until you confirm the write endpoints. Download the contract to the project root.
+Run `npm run dev` in the repository or a standalone Starter project. Sign in and open `/examples/generator`. Standalone Starter exposes this page only during development. The repository’s `dev:starter` mode hides it. Use sanitized data because the download and any generated mocks include the selected sample values.
+
+1. Choose **Try orders OpenAPI** to load `orders-openapi.json`. Inspect `records` and `total` under `data` for `/orders`. Switch to `/returns` and click **Detect fields** to see `rows` and `total` at the root. You can also paste a paginated response or an OpenAPI 3 document with a JSON example or simple schema for a GET 200 response.
+2. Check the stable top-level key, page numbering, query parameters, filtered total and translations. Review nullable and optional fields, dates, amounts and images. You can set enums and dictionaries. Nested fields such as `customer.name` are read-only. Arrays are skipped by default. You can opt to display their lengths. Uncheck a field name to remove its sample values from the download.
+3. Each new detection starts in read-only mode. Confirm POST, PUT, DELETE and their permissions before selecting editable top-level fields. Select `/orders` again, detect fields and save the configuration as `orders.json` in the project root.
 
 ```bash
-npm run generate:page -- asset-alias.json
+npm run generate:page -- orders.json
+npm run generate:page -- orders.json --write
 ```
 
-Preview first, then append `--write` to create files. Existing files are preserved. The generated page works in Starter. Use synthetic data because the rows become mock fixtures. [Generation and testing guide](https://github.com/yelog/antdv-next-admin/blob/main/docs/page-generator.md)
+The first command previews the files. The second creates a page, a route and translation module, an API client and a test. Existing files are preserved. With mocks enabled, restart the dev server to load the two additional mock files. Projects created with `--no-mock` generate only the first four files and require a backend. [Generation and testing guide](https://github.com/yelog/antdv-next-admin/blob/main/docs/page-generator.md)
 
 ## Next Steps
 

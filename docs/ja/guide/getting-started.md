@@ -1,21 +1,66 @@
 # クイックスタート
 
-Node.js 22.13 以上の LTS 版、Git、npm を用意します。ビルドには Vite 8、CI には pnpm 10 を使用します。以下は npm の例です。
+Node.js 22.18 以上の LTS 版と npm を用意します。Git はリポジトリをクローンする場合にのみ必要です。
 
 ## 業務アプリを起動する
+
+プロジェクトを置く親ディレクトリで以下のコマンドを実行します。npm が単体のツール `create-antdv-next-admin` を呼び出すため、リポジトリのクローンは不要です。利用中のレジストリにパッケージがまだない場合は、[ソースから作成](#from-source)してください。
+
+```bash
+npm create antdv-next-admin
+```
+
+画面の案内に従ってディレクトリ、テンプレート、機能を選びます。既定では現在のディレクトリに `my-admin` を作り、`starter` を使用します。新規または空のディレクトリを指定してください。
+
+ディレクトリとテンプレートを直接指定する場合は、`--` の後にツールのオプションを渡します。以下の例では `--i18n` で言語の切り替えを有効にしています。
+
+```bash
+npm create antdv-next-admin@latest my-admin -- --template starter --i18n
+```
+
+どちらかの方法で作成したら、プロジェクトに移動して依存関係をインストールし、開発サーバーを起動します。
+
+```bash
+cd my-admin
+npm ci
+npm run dev
+```
+
+別の名前を指定した場合は `my-admin` をその名前に置き換えてください。起動後に [http://localhost:3000](http://localhost:3000) を開きます。
+
+開発用モックと静的デモでは、`admin` / `123456` で全機能を、`user` / `123456` で一般ユーザーのワークスペースを確認できます。
+
+## テンプレートとオプション
+
+| テンプレート | 内容 |
+| --- | --- |
+| `minimal` | Vue、Vue Router、antdv-next と最小限のレイアウト。認証と生成機能は含みません |
+| `starter`（既定） | ログイン、権限、Pro コンポーネント、組織・システム管理、開発時のみの生成画面、モック、AI Skill。既定の表示は中国語です |
+| `full` | 全サンプル、4 言語、グラフ、エディター。モックを残すと `npm run build:demo` も利用できます |
+
+Starter では `--i18n`（4 言語）、`--charts`（ECharts のダッシュボード）、`--editors`（TipTap、Milkdown、CodeMirror）を追加できます。Full のサンプルにはこの 3 つが必要です。両テンプレートで `--no-mock` を付けると実 API を使用し、`--no-skills` でエージェント用ガイドを省けます。
+
+```bash
+npm create antdv-next-admin@latest ops -- --template starter --i18n --charts --no-mock
+npm create antdv-next-admin@latest -- --help
+```
+
+## ソースから作成 {#from-source}
+
+ローカルの変更や未公開のテンプレートを使う場合は、Git でリポジトリをクローンします。元のリポジトリに依存関係をインストールする必要はありません。`npm run create` で対話形式の設定を開始できます。以下の例ではリポジトリと同じ階層に Starter を作成します。
 
 ```bash
 git clone https://github.com/yelog/antdv-next-admin.git
 cd antdv-next-admin
+npm run create -- ../my-admin --template starter --i18n
+cd ../my-admin
 npm ci
-npm run dev:starter
+npm run dev
 ```
 
-[http://localhost:3000](http://localhost:3000) を開きます。Starter にはログイン、ワークスペース、組織と権限の管理、システム管理、追加した業務モジュールが含まれます。サンプル集と概要ページも見る場合は `npm run dev` で起動してください。
+## 元のリポジトリの 4 つのモード
 
-開発用モックと静的デモでは、`admin` / `123456` で全機能を、`user` / `123456` で一般ユーザーのワークスペースを確認できます。
-
-## 4 つのモード
+元のリポジトリを直接実行する場合は、最初にリポジトリ直下で `npm ci` を実行します。
 
 | モード | コマンド | データと出力先 |
 | --- | --- | --- |
@@ -26,7 +71,7 @@ npm run dev:starter
 
 ## 開発用プロキシでバックエンドに接続する
 
-プロジェクト直下に `.env.starter.local` を作成します。全サンプルを含む開発版では `.env.development.local` を使います。転送先をバックエンドのアドレスに合わせて、開発サーバーを再起動します。
+独立した Starter、Full、および元のリポジトリの `npm run dev` では `.env.development.local` を使用します。元の `npm run dev:starter` では `.env.starter.local` に設定し、開発サーバーを再起動します。
 
 ```dotenv
 VITE_USE_MOCK=false
@@ -39,19 +84,24 @@ DEV_API_PROXY_TARGET=http://127.0.0.1:8080
 
 ## ビルドとプレビュー
 
-`npm run type-check` で型を検査します。Starter は `npm run build:starter` でビルドし、`npm run preview:starter` で確認します。製品版と静的デモはどちらも `dist/` を使用し、`npm run preview` で最後にビルドした内容を確認できます。
+独立したプロジェクトでは `npm run type-check`、`npm run build`、`npm run preview` を実行します。出力先は `dist/` です。元のリポジトリでは `npm run build:starter` と `npm run preview:starter` が `dist-starter/` を使用します。完全版と静的デモは `dist/` を共有します。
 
 静的プレビューでは開発用プロキシと開発用モックは動作しません。Starter の公開時にはゲートウェイで `/api` をバックエンドに転送し、フロントエンドのルートには `index.html` を返します。
 
 ## API サンプルからページを生成
 
-完全版を `npm run dev` で起動し、`/examples/generator` で匿名化したページング応答または OpenAPI 3 JSON を貼り付けます。主キー、4 言語の表示名、ページング、検索項目、権限を確認します。新規解析時は読み取り専用です。書き込み API を確認してから編集を有効にし、設定をプロジェクト直下に保存します。
+リポジトリまたは単独の Starter プロジェクトで `npm run dev` を実行し、ログイン後に `/examples/generator` を開きます。単独の Starter では開発時のみ利用できます。リポジトリの `dev:starter` モードでは表示されません。選択した値は設定ファイルと生成するモックに含まれるため、匿名化したデータを使ってください。
+
+1. 「注文の OpenAPI を試す」で `orders-openapi.json` を読み込みます。`/orders` では `data` 内に `records` と `total` があります。`/returns` に切り替えて「項目を検出」を押すと、ルート直下の `rows` と `total` を確認できます。ページ分割された応答や、GET の 200 応答に JSON の例または単純なスキーマを含む OpenAPI 3 文書も貼り付けられます。
+2. 変更されない最上位の主キー、開始ページ、検索・ページングのパラメーター、絞り込み後の総件数、4 言語の表示名を確認します。省略可能な項目、`null` を許す項目、日付、金額、画像を識別し、列挙値や辞書も指定できます。`customer.name` などの入れ子の項目は読み取り専用で、配列は既定で除外されますが、件数だけ表示することもできます。項目名のチェックを外すと設定からサンプル値も削除されます。
+3. 検出のたびに読み取り専用に戻ります。POST、PUT、DELETE と権限を確認してから、編集する最上位の項目を選びます。`/orders` に戻って再検出し、設定をプロジェクト直下に `orders.json` として保存します。
 
 ```bash
-npm run generate:page -- asset-alias.json
+npm run generate:page -- orders.json
+npm run generate:page -- orders.json --write
 ```
 
-まずプレビューし、`--write` を追加してファイルを作成します。既存ファイルは保持されます。生成したページは Starter でも動作します。入力データがモックに含まれるため、架空のデータを使ってください。 [ページ生成と検証](https://github.com/yelog/antdv-next-admin/blob/main/docs/page-generator.md)
+最初のコマンドで内容を確認し、次のコマンドでページ、ルートと翻訳のモジュール、API、テストを作成します。既存ファイルは上書きしません。モックを有効にした場合は、追加の 2 ファイルを読み込むため開発サーバーを再起動します。`--no-mock` で作成したプロジェクトでは 4 ファイルだけを生成し、実際のバックエンドに接続します。[ページ生成と検証](https://github.com/yelog/antdv-next-admin/blob/main/docs/page-generator.md)
 
 ## 次のステップ
 

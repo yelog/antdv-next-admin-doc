@@ -4,7 +4,7 @@ layout: home
 hero:
   name: Antdv Next Admin
   text: 现代化后台管理系统脚手架
-  tagline: 基于 Vue 3、TypeScript 和 antdv-next，可用 Starter 开始业务开发，也可运行完整版查看示例
+  tagline: 用 npm create antdv-next-admin 选择模板，再从分页响应或 OpenAPI 生成 Vue 业务页和测试
   image:
     src: /logo.png
     alt: Antdv Next Admin
@@ -19,7 +19,7 @@ hero:
 features:
   - icon: ⚡
     title: Vue 3.5 + Vite 8
-    details: 使用 Node.js 22.13+，可在开发 Mock 和真实 API 之间切换，也可构建静态 Demo
+    details: 使用 Node.js 22.18+，可在开发 Mock 和真实 API 之间切换，也可构建静态 Demo
   - icon: 🛡️
     title: TypeScript
     details: 严格的 TypeScript 类型检查，提供完整的类型定义，让开发更安全、更高效
