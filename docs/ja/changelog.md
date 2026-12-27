@@ -1,5 +1,12 @@
 # 変更履歴
 
+## create-antdv-next-admin@0.2.0
+
+[Starter・Full](./guide/getting-started#npm-create) にバックエンド用アダプター、接続チェック、AI を使う画面開発機能が加わりました。元のリポジトリでは Vitest、Node.js、Playwright で[自動テスト](./guide/testing)を実行します。
+
+- [実 API との接続](./guide/backend-adapter) `VITE_BACKEND_ADAPTER` / `npm run doctor`
+- [AI で業務画面を開発](./guide/ai-workflows) `npm run generate:page -- --openapi`
+
 ## v1.0.0
 
 ### 新機能

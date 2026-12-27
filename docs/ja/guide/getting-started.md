@@ -2,12 +2,14 @@
 
 Node.js 22.18 以上の LTS 版と npm を用意します。Git はリポジトリをクローンする場合にのみ必要です。
 
-## 業務アプリを起動する
+## 業務アプリを起動する {#npm-create}
 
 プロジェクトを置く親ディレクトリで以下のコマンドを実行します。npm が単体のツール `create-antdv-next-admin` を呼び出すため、リポジトリのクローンは不要です。利用中のレジストリにパッケージがまだない場合は、[ソースから作成](#from-source)してください。
 
+`create-antdv-next-admin@0.2.0` 以降、Starter・Full でバックエンド用アダプター、`doctor`、OpenAPI CLI を利用できます。以下のコマンドはこのバージョンを指定します。`npm create antdv-next-admin` でも対話形式でテンプレートを選べます。
+
 ```bash
-npm create antdv-next-admin
+npm create antdv-next-admin@0.2.0
 ```
 
 画面の案内に従ってディレクトリ、テンプレート、機能を選びます。既定では現在のディレクトリに `my-admin` を作り、`starter` を使用します。新規または空のディレクトリを指定してください。
@@ -102,6 +104,17 @@ npm run generate:page -- orders.json --write
 ```
 
 最初のコマンドで内容を確認し、次のコマンドでページ、ルートと翻訳のモジュール、API、テストを作成します。既存ファイルは上書きしません。モックを有効にした場合は、追加の 2 ファイルを読み込むため開発サーバーを再起動します。`--no-mock` で作成したプロジェクトでは 4 ファイルだけを生成し、実際のバックエンドに接続します。[ページ生成と検証](https://github.com/yelog/antdv-next-admin/blob/main/docs/page-generator.md)
+
+## OpenAPI から注文ページをプレビュー
+
+元のリポジトリ、または新規 Starter・Full プロジェクトのルートで実行します。ログインは不要です。初期化ツールを更新しても既存プロジェクトは変わりません。`doctor` や `--openapi` がない場合は、上記の手順でダウンロードした設定を使用できます。
+
+```bash
+npm run doctor
+npm run generate:page -- --openapi src/views/examples/generator/orders-openapi.json --path /orders --name order --dry-run
+```
+
+[doctor で接続設定を確認](./backend-adapter)し、[AI を使う開発手順](./ai-workflows)に沿って API、権限、作成するファイルを確認します。プレビューでファイルは変更されません。
 
 ## 次のステップ
 

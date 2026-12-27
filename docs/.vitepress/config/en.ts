@@ -27,6 +27,8 @@ export const en = defineConfig({
           items: [
             { text: "Introduction", link: "/en/guide/introduction" },
             { text: "Quick Start", link: "/en/guide/getting-started" },
+            { text: "Connect a backend", link: "/en/guide/backend-adapter" },
+            { text: "Build pages with an AI agent", link: "/en/guide/ai-workflows" },
             { text: "Project Structure", link: "/en/guide/project-structure" },
           ],
         },

@@ -130,7 +130,8 @@ function collectQuickStartIssues() {
   const required = [
     '22.18',
     'create-antdv-next-admin',
-    'npm create antdv-next-admin\n',
+    'npm create antdv-next-admin@0.2.0\n',
+    '{#npm-create}',
     'npm create antdv-next-admin@latest my-admin -- --template starter',
     'npm create antdv-next-admin@latest -- --help',
     'cd my-admin\nnpm ci\nnpm run dev',
@@ -144,18 +145,39 @@ function collectQuickStartIssues() {
     'VITE_USE_MOCK=false',
     'DEV_API_PROXY_TARGET',
     'npm run generate:page',
+    'npm run doctor',
+    '--path /orders --name order --dry-run',
+    './backend-adapter',
+    './ai-workflows',
   ]
+  const intro = ['22.18', 'npm create antdv-next-admin@latest']
+  const workflows = {
+    'index.md': [...intro, 'guide/backend-adapter', 'guide/ai-workflows'],
+    'guide/introduction.md': intro,
+    'guide/getting-started.md': required,
+    'changelog.md': ['create-antdv-next-admin@0.2.0', './guide/getting-started#npm-create'],
+    'guide/backend-adapter.md': [
+      './getting-started#npm-create',
+      'VITE_BACKEND_ADAPTER=custom',
+      'npm run doctor -- --sample docs/examples/custom-responses.json',
+      'npm run doctor -- --probe',
+      'continew-notices.json',
+    ],
+    'guide/ai-workflows.md': [
+      './getting-started#npm-create',
+      '--openapi src/views/examples/generator/orders-openapi.json',
+      '--print-config',
+      'npm run generate:page -- order.json --write',
+      'system.order.view',
+    ],
+    'guide/testing.md': ['npm run test:unit:run', 'npm run test:build', 'npm run test:e2e'],
+  }
   const issues = []
   for (const locale of ['', 'en/', 'ja/', 'ko/']) {
-    const file = `docs/${locale}guide/getting-started.md`
-    const guide = readText(path.join(projectRoot, file)).replaceAll('\r\n', '\n')
-    for (const item of required) {
-      if (!guide.includes(item)) issues.push({ type: 'missing-setup', file, item })
-    }
-    for (const page of ['index.md', 'guide/introduction.md']) {
+    for (const [page, items] of Object.entries(workflows)) {
       const file = `docs/${locale}${page}`
-      const text = readText(path.join(projectRoot, file))
-      for (const item of ['22.18', 'npm create antdv-next-admin']) {
+      const text = readText(path.join(projectRoot, file)).replaceAll('\r\n', '\n')
+      for (const item of items) {
         if (!text.includes(item)) issues.push({ type: 'missing-setup', file, item })
       }
     }

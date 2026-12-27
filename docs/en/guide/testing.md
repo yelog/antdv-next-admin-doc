@@ -1,32 +1,38 @@
-# Testing Strategy
+# Testing
 
-## Current State
+## Check an application
 
-The project contains test templates, but a full runner setup is not enabled by default.
+After installing dependencies, run these checks in the repository or a standalone Starter or Full project. Minimal supports the last three commands.
 
-- Unit template: `tests/unit/keyword-search.spec.ts`
-- E2E template: `tests/e2e/login-and-filter.spec.ts`
+```bash
+npm run test:unit:run
+npm run type-check
+npm run lint
+npm run build
+```
 
-## Recommended Layers
+Vitest runs `tests/unit/**/*.spec.ts` in Node.js. After generating the order page, run `npm run test:unit:run -- tests/unit/order-generated.spec.ts` to check pagination and filters. The generated test mocks the request layer. [Verify responses and permissions](./backend-adapter) separately against your backend.
 
-1. Unit tests for utility and pure logic functions.
-2. Component tests for form interactions and rendering behavior.
-3. E2E tests for login, routing, and key business flows.
+## Run the full suite in the original repository
 
-## Minimal Adoption Path
+```bash
+npm run test:build
+npx playwright install --only-shell chromium
+npm run test:e2e
+```
 
-1. Start with stable unit tests for core utils.
-2. Add critical E2E cases (login, permission, CRUD).
-3. Run tests in CI for pull requests.
+- `test:build` uses the Node.js test runner to check project creation, page generation, Starter and the production sign-in entry. Run `npm run test:create` for project creation alone.
+- Install Chromium before the first Playwright run. Standalone projects omit the repository’s Playwright suite.
+- `playwright.config.ts` builds the static demo with strict mocks and starts its preview at `http://127.0.0.1:4177`. Keep this port free. Tests use Playwright’s default parallelism and cover post-login redirects, permissions, the dashboard and tables.
 
-## Suggested Cases
+## Investigate a failure
 
-- `auth`: login success/failure and logout.
-- `permission`: role-based menu/button differences.
-- `system.user`: create, edit, delete, and filters.
-- `request-auth`: 401 refresh and concurrent retry.
+To rerun only the login redirect tests, use the following command.
 
-## Related Docs
+```bash
+npm run test:e2e -- tests/e2e/login-redirect.spec.ts
+```
 
-- [Development Workflow](/en/guide/development-workflow)
-- [FAQ](/en/guide/faq)
+Find the failing test’s `trace.zip` in `node_modules/.cache/antdv-e2e-results/` and open it with `npx playwright show-trace <path>` to inspect requests, page snapshots and assertions. Review traces for sensitive data before sharing.
+
+The [Build workflow](https://github.com/yelog/antdv-next-admin/blob/main/.github/workflows/build.yml) uses Node.js 22 and pnpm 10 in CI.

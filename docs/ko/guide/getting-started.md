@@ -2,12 +2,14 @@
 
 Node.js 22.18 이상의 LTS 버전과 npm을 준비합니다. Git은 저장소를 복제할 때만 필요합니다.
 
-## 업무용 앱 시작하기
+## 업무용 앱 시작하기 {#npm-create}
 
 새 프로젝트를 만들 상위 디렉터리에서 다음 명령을 실행합니다. npm이 독립 실행형 도구 `create-antdv-next-admin`을 실행하므로 저장소를 복제할 필요가 없습니다. 사용 중인 레지스트리에 아직 패키지가 없다면 [소스에서 프로젝트를 생성](#from-source)하세요.
 
+`create-antdv-next-admin@0.2.0`부터 Starter와 Full에 백엔드 어댑터, `doctor`, OpenAPI CLI가 포함됩니다. 아래 명령은 이 버전을 지정합니다. `npm create antdv-next-admin`을 실행해도 대화형으로 템플릿을 고를 수 있습니다.
+
 ```bash
-npm create antdv-next-admin
+npm create antdv-next-admin@0.2.0
 ```
 
 안내에 따라 디렉터리, 템플릿, 기능을 선택합니다. 기본값을 사용하면 현재 디렉터리 아래에 `my-admin`을 만들고 `starter` 템플릿을 적용합니다. 새 디렉터리나 빈 디렉터리를 지정하세요.
@@ -102,6 +104,17 @@ npm run generate:page -- orders.json --write
 ```
 
 첫 번째 명령으로 미리 보고 두 번째 명령으로 페이지, 라우트와 번역 모듈, API, 테스트를 생성합니다. 기존 파일을 덮어쓰지 않습니다. 모의 API를 사용하면 파일 두 개가 더 생성되므로 개발 서버를 다시 시작합니다. `--no-mock`으로 만든 프로젝트에서는 네 파일만 생성하며 실제 백엔드에 연결해야 합니다. [페이지 생성 및 검증](https://github.com/yelog/antdv-next-admin/blob/main/docs/page-generator.md)
+
+## OpenAPI로 주문 페이지 미리보기
+
+원본 저장소 또는 새 Starter 및 Full 프로젝트 루트에서 실행합니다. 로그인은 필요 없습니다. 초기화 도구를 업그레이드해도 기존 프로젝트는 변경되지 않습니다. `doctor` 또는 `--openapi`가 없다면 위에서 다운로드한 설정 파일을 사용하세요.
+
+```bash
+npm run doctor
+npm run generate:page -- --openapi src/views/examples/generator/orders-openapi.json --path /orders --name order --dry-run
+```
+
+[doctor로 백엔드 설정을 확인](./backend-adapter)하고 [AI 개발 절차](./ai-workflows)에 따라 API, 권한과 생성할 파일을 검토하세요. 미리보기는 프로젝트 파일을 변경하지 않습니다.
 
 ## 다음 단계
 

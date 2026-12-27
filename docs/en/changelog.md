@@ -1,5 +1,12 @@
 # Changelog
 
+## create-antdv-next-admin@0.2.0
+
+This release adds backend adapters, integration checks and AI-assisted page development to [Starter and Full](./guide/getting-started#npm-create). The repository runs [automated tests](./guide/testing) with Vitest, Node.js and Playwright.
+
+- [Connect a backend](./guide/backend-adapter) `VITE_BACKEND_ADAPTER` / `npm run doctor`
+- [Build pages with an AI agent](./guide/ai-workflows) `npm run generate:page -- --openapi`
+
 ## v1.0.0
 
 ### Added

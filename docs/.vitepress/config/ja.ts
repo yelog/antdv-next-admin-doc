@@ -27,6 +27,8 @@ export const ja = defineConfig({
           items: [
             { text: "プロジェクト紹介", link: "/ja/guide/introduction" },
             { text: "クイックスタート", link: "/ja/guide/getting-started" },
+            { text: "実 API との接続", link: "/ja/guide/backend-adapter" },
+            { text: "AI で業務画面を開発", link: "/ja/guide/ai-workflows" },
             { text: "プロジェクト構造", link: "/ja/guide/project-structure" },
           ],
         },
@@ -49,6 +51,7 @@ export const ja = defineConfig({
               link: "/ja/guide/development-workflow",
             },
             { text: "API統合", link: "/ja/guide/api-integration" },
+            { text: "テスト", link: "/ja/guide/testing" },
             { text: "ユーティリティ", link: "/ja/guide/utils" },
             { text: "共通コンポーネント", link: "/ja/guide/common-components" },
             { text: "Composables", link: "/ja/guide/composables" },

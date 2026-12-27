@@ -2,6 +2,8 @@
 
 本文档详细介绍如何在 Antdv Next Admin 项目中集成后端 API，包括 Axios 配置、请求拦截器、错误处理、认证流程等。
 
+要连接项目的实际 API，请先[选择后端适配器](./backend-adapter)。下文独立的 Axios 示例用于说明机制。项目已在 `src/utils/request.ts` 注册鉴权和刷新逻辑，请避免重复注册。
+
 ## 目录
 
 - [HTTP 客户端配置](#http-客户端配置)
@@ -149,42 +151,13 @@ request.post('/api/upload', formData, {
 
 ## 响应拦截器
 
-响应拦截器用于统一处理响应数据和错误。
+共享请求层会先调用 `backend.normalize`。默认适配器保留原响应，`custom` 可将后端成功码 `0` 统一为 `200`。请求方法返回业务响应体，用户分页 API 将列表和总数映射到 `result.data`。生成的业务页使用自己的字段映射。
 
-### 标准响应格式
+```ts
+import { getUserList } from '@/api/user'
 
-项目期望的后端响应格式：
-
-```typescript
-interface ApiResponse<T> {
-  code: number      // 状态码：200 表示成功
-  data: T          // 响应数据
-  message: string  // 提示信息
-}
-```
-
-### 响应拦截器实现
-
-```typescript
-request.interceptors.response.use(
-  (response) => {
-    const { data } = response
-    
-    // 处理标准响应格式
-    if (data.code !== 200) {
-      // 业务错误
-      message.error(data.message || '请求失败')
-      return Promise.reject(new Error(data.message))
-    }
-    
-    // 返回数据部分
-    return data.data
-  },
-  (error) => {
-    // HTTP 错误处理
-    return Promise.reject(error)
-  }
-)
+const result = await getUserList({ current: 1, pageSize: 10 })
+const { list, total } = result.data
 ```
 
 ---
@@ -362,65 +335,14 @@ try {
 
 ## 从 Mock 切换到真实 API
 
-### 步骤 1：修改环境变量
+在 `.env.development.local` 关闭开发 Mock 和 Demo，设置 API 地址与适配器，重启开发服务。原仓库的 `dev:starter` 使用 `.env.starter.local`。按[真实后端接入指南](./backend-adapter)运行 `npm run doctor` 并核对脱敏样例。开发代理保留 `/api`，生产环境需单独配置网关。
 
-```bash
-# .env.development
+```dotenv
 VITE_USE_MOCK=false
-VITE_API_BASE_URL=http://localhost:8080
-```
-
-### 步骤 2：移除 Mock 拦截器（如使用 MSW）
-
-如果项目使用了 MSW 等 Mock 库，需要在 `main.ts` 中移除：
-
-```typescript
-// main.ts
-// 移除或注释掉以下代码
-// if (import.meta.env.VITE_USE_MOCK === 'true') {
-//   import('./mock')
-// }
-```
-
-### 步骤 3：调整 API 响应格式
-
-如果后端返回格式不同，修改响应拦截器：
-
-```typescript
-request.interceptors.response.use(
-  (response) => {
-    const { data } = response
-    
-    // 适配不同的响应格式
-    // 格式 A: { code: 200, data: {}, message: '' }
-    // 格式 B: { status: 'success', result: {} }
-    // 格式 C: 直接返回数据
-    
-    if (data.code === 200 || data.status === 'success') {
-      return data.data || data.result || data
-    }
-    
-    return Promise.reject(new Error(data.message || data.error))
-  }
-)
-```
-
-### 步骤 4：处理跨域
-
-开发环境在 `vite.config.ts` 中配置代理：
-
-```typescript
-export default defineConfig({
-  server: {
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
-        // rewrite: (path) => path.replace(/^\/api/, ''), // 如需移除 /api 前缀
-      },
-    },
-  },
-})
+VITE_DEMO_MODE=false
+VITE_API_BASE_URL=/api
+DEV_API_PROXY_TARGET=http://127.0.0.1:8080
+VITE_BACKEND_ADAPTER=custom
 ```
 
 ---

@@ -4,7 +4,7 @@
 
 **Antdv Next Admin** is an admin scaffold built with Vue 3, TypeScript and antdv-next. Starter includes sign-in, the workspace, organization and system management. The full app also includes Examples and About.
 
-Use Node.js 22.18+ or a newer LTS release. Run `npm create antdv-next-admin` to choose Minimal, Starter or Full. In the new project, run `npm ci` and `npm run dev`. The `npm run dev:starter` command is specific to the source repository. See [Quick Start](./getting-started) for setup from source, builds and the development proxy.
+Use Node.js 22.18+ or a newer LTS release. Run `npm create antdv-next-admin@latest` to choose Minimal, Starter or Full. In the new project, run `npm ci` and `npm run dev`. The `npm run dev:starter` command is specific to the source repository. See [Quick Start](./getting-started) for setup from source, builds and the development proxy.
 
 ## Core Features
 

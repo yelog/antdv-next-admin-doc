@@ -2,6 +2,8 @@
 
 本ドキュメントでは、Antdv Next Admin プロジェクトにバックエンド API を統合する方法について詳しく説明します。Axios の設定、リクエストインターセプター、エラーハンドリング、認証フローなどが含まれます。
 
+実 API に接続するには、まず[バックエンド用のアダプターを選択](./backend-adapter)します。以下の独立した Axios の例は仕組みの説明用です。重複登録を避けるため、認証とトークン更新には `src/utils/request.ts` の既存の処理を使ってください。
+
 ## 目次
 
 - [HTTP クライアント設定](#http-クライアント設定)
@@ -149,42 +151,13 @@ request.post('/api/upload', formData, {
 
 ## レスポンスインターセプター
 
-レスポンスインターセプターは、レスポンスデータとエラーを統一的に処理するために使用されます。
+共通クライアントは最初に `backend.normalize` を呼び出します。既定のアダプターは元の応答を保持し、`custom` では成功コード `0` を `200` に変換できます。リクエストは応答全体を返し、ユーザー API が一覧と総数を `result.data` に対応付けます。生成された画面では個別のフィールド設定を使います。
 
-### 標準レスポンス形式
+```ts
+import { getUserList } from '@/api/user'
 
-プロジェクトが期待するバックエンドレスポンス形式：
-
-```typescript
-interface ApiResponse<T> {
-  code: number      // ステータスコード：200 は成功を示す
-  data: T          // レスポンスデータ
-  message: string  // メッセージ
-}
-```
-
-### レスポンスインターセプターの実装
-
-```typescript
-request.interceptors.response.use(
-  (response) => {
-    const { data } = response
-    
-    // 標準レスポンス形式の処理
-    if (data.code !== 200) {
-      // ビジネスエラー
-      message.error(data.message || 'リクエスト失敗')
-      return Promise.reject(new Error(data.message))
-    }
-    
-    // データ部分を返す
-    return data.data
-  },
-  (error) => {
-    // HTTP エラーハンドリング
-    return Promise.reject(error)
-  }
-)
+const result = await getUserList({ current: 1, pageSize: 10 })
+const { list, total } = result.data
 ```
 
 ---
@@ -362,65 +335,14 @@ try {
 
 ## Mock から実際の API への切り替え
 
-### ステップ 1：環境変数の変更
+`.env.development.local` で開発用モックとデモを無効にし、API のベースパスとアダプターを設定して開発サーバーを再起動します。元のリポジトリの `dev:starter` では `.env.starter.local` を使います。[実 API との接続](./backend-adapter)に従って `npm run doctor` を実行し、匿名化した応答を検証します。開発用プロキシは `/api` を保持します。本番では別途ゲートウェイを設定してください。
 
-```bash
-# .env.development
+```dotenv
 VITE_USE_MOCK=false
-VITE_API_BASE_URL=http://localhost:8080
-```
-
-### ステップ 2：Mock インターセプターの削除（MSW を使用している場合）
-
-プロジェクトが MSW などの Mock ライブラリを使用している場合、`main.ts` で削除する必要があります：
-
-```typescript
-// main.ts
-// 以下のコードを削除またはコメントアウト
-// if (import.meta.env.VITE_USE_MOCK === 'true') {
-//   import('./mock')
-// }
-```
-
-### ステップ 3：API レスポンス形式の調整
-
-バックエンドの返却形式が異なる場合、レスポンスインターセプターを変更します：
-
-```typescript
-request.interceptors.response.use(
-  (response) => {
-    const { data } = response
-    
-    // 異なるレスポンス形式に適応
-    // 形式 A: { code: 200, data: {}, message: '' }
-    // 形式 B: { status: 'success', result: {} }
-    // 形式 C: データを直接返す
-    
-    if (data.code === 200 || data.status === 'success') {
-      return data.data || data.result || data
-    }
-    
-    return Promise.reject(new Error(data.message || data.error))
-  }
-)
-```
-
-### ステップ 4：CORS の処理
-
-開発環境では `vite.config.ts` でプロキシを設定します：
-
-```typescript
-export default defineConfig({
-  server: {
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
-        // rewrite: (path) => path.replace(/^\/api/, ''), // /api プレフィックスを削除する必要がある場合
-      },
-    },
-  },
-})
+VITE_DEMO_MODE=false
+VITE_API_BASE_URL=/api
+DEV_API_PROXY_TARGET=http://127.0.0.1:8080
+VITE_BACKEND_ADAPTER=custom
 ```
 
 ---

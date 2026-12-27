@@ -21,10 +21,22 @@
 </p>
 
 <p align="center">
-  基于 <a href="https://vitepress.dev">VitePress</a> 构建，提供完整的中英文双语文档
+  基于 <a href="https://vitepress.dev">VitePress</a> 构建，提供中文、英文、日文和韩文文档
 </p>
 
 ---
+
+## 试用业务项目
+
+从 `create-antdv-next-admin@0.2.0` 起，Starter 和 Full 包含后端适配器、接入检查和 OpenAPI 命令行页面生成。使用 Node.js 22.18+，在准备存放新项目的目录下执行以下命令。
+
+```bash
+npm create antdv-next-admin@0.2.0 my-admin -- --template starter
+cd my-admin
+npm ci
+npm run doctor
+npm run generate:page -- --openapi src/views/examples/generator/orders-openapi.json --path /orders --name order --dry-run
+```
 
 ## 📚 文档内容
 
@@ -44,6 +56,9 @@
 - [状态管理](docs/guide/state-management.md) - Pinia Store 详解
 
 #### 开发指南
+- [接入真实后端](docs/guide/backend-adapter.md) - 适配登录、权限和用户分页，使用 doctor 检查环境与响应
+- [用 AI 开发业务页](docs/guide/ai-workflows.md) - 从 OpenAPI 预览、核对并生成只读订单页
+- [测试体系](docs/guide/testing.md) - 区分独立项目与原仓库的验证命令
 - [开发工作流](docs/guide/development-workflow.md) - 项目开发规范与流程
 - [API 集成](docs/guide/api-integration.md) - 后端 API 对接指南
 - [工具函数](docs/guide/utils.md) - 常用工具函数文档

@@ -2,12 +2,14 @@
 
 Use Node.js 22.18+ or a newer LTS release and npm. You only need Git to clone the source repository.
 
-## Start a business application
+## Start a business application {#npm-create}
 
 Run this command in the parent directory for your new project. npm runs the standalone `create-antdv-next-admin` tool without cloning the repository. If your registry does not yet have the package, [create the project from source](#from-source).
 
+Starting with `create-antdv-next-admin@0.2.0`, Starter and Full include backend adapters, `doctor` and the OpenAPI CLI. The command below pins this version. You can also run `npm create antdv-next-admin` to choose a template interactively.
+
 ```bash
-npm create antdv-next-admin
+npm create antdv-next-admin@0.2.0
 ```
 
 Choose a directory, template and features when prompted. The defaults create a `starter` project in `./my-admin`. The target directory must be new or empty.
@@ -102,6 +104,17 @@ npm run generate:page -- orders.json --write
 ```
 
 The first command previews the files. The second creates a page, a route and translation module, an API client and a test. Existing files are preserved. With mocks enabled, restart the dev server to load the two additional mock files. Projects created with `--no-mock` generate only the first four files and require a backend. [Generation and testing guide](https://github.com/yelog/antdv-next-admin/blob/main/docs/page-generator.md)
+
+## Preview an order page from OpenAPI
+
+Run these commands at the root of the original repository or your new Starter or Full project. No sign-in is required. Upgrading the initializer leaves existing projects unchanged. If a project lacks `doctor` or `--openapi`, use the downloaded configuration described above.
+
+```bash
+npm run doctor
+npm run generate:page -- --openapi src/views/examples/generator/orders-openapi.json --path /orders --name order --dry-run
+```
+
+[Check backend settings with doctor](./backend-adapter), then [review mappings, permissions and files with an AI agent](./ai-workflows). The preview leaves the project unchanged.
 
 ## Next Steps
 

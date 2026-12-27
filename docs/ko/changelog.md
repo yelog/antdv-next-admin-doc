@@ -1,5 +1,12 @@
 # 변경 로그
 
+## create-antdv-next-admin@0.2.0
+
+[Starter와 Full](./guide/getting-started#npm-create)에 백엔드 어댑터, 연동 검사 및 AI를 이용한 페이지 개발 기능이 추가되었습니다. 원본 저장소에서는 Vitest, Node.js, Playwright로 [자동 테스트](./guide/testing)를 실행합니다.
+
+- [실제 백엔드 연동](./guide/backend-adapter) `VITE_BACKEND_ADAPTER` / `npm run doctor`
+- [AI로 업무 페이지 개발](./guide/ai-workflows) `npm run generate:page -- --openapi`
+
 ## v1.0.0
 
 ### 신규 기능

@@ -23,6 +23,8 @@ export const zh = defineConfig({
           items: [
             { text: "项目介绍", link: "/guide/introduction" },
             { text: "快速上手", link: "/guide/getting-started" },
+            { text: "接入真实后端", link: "/guide/backend-adapter" },
+            { text: "用 AI 开发业务页", link: "/guide/ai-workflows" },
             { text: "项目结构", link: "/guide/project-structure" },
           ],
         },

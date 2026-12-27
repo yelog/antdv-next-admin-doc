@@ -2,12 +2,14 @@
 
 建议使用 Node.js 22.18+ 或更新的 LTS 版本和 npm。只有从源码创建时才需要 Git。
 
-## 启动一个业务项目
+## 启动一个业务项目 {#npm-create}
 
 在准备存放项目的目录下运行以下命令。npm 会调用独立工具 `create-antdv-next-admin`，无需克隆仓库。如果当前 npm 源还没有这个包，请[从源码创建](#from-source)。
 
+从 `create-antdv-next-admin@0.2.0` 起，Starter 和 Full 提供后端适配器、`doctor` 和 OpenAPI 命令行生成。下面的命令使用这个版本，直接运行 `npm create antdv-next-admin` 也可交互选择模板。
+
 ```bash
-npm create antdv-next-admin
+npm create antdv-next-admin@0.2.0
 ```
 
 按提示选择目录、模板和功能。默认在当前目录下创建 `my-admin`，模板为 `starter`。目标必须是新目录或空目录。
@@ -102,6 +104,17 @@ npm run generate:page -- orders.json --write
 ```
 
 第一条只预览，第二条创建页面、路由与翻译模块、API 和测试，已有文件不会被覆盖。启用 Mock 时还会创建两个 Mock 文件，重启开发服务即可加载。以 `--no-mock` 初始化的项目只生成前四个文件，需连接真实后端。[页面生成与验收](https://github.com/yelog/antdv-next-admin/blob/main/docs/page-generator.md)
+
+## 直接从 OpenAPI 试生成订单页
+
+在原仓库或新建的 Starter、Full 项目根目录中执行以下命令，无需登录。旧项目不会随初始化工具升级而更新。若缺少 `doctor` 或 `--openapi`，可按上面的步骤用下载的配置生成页面。
+
+```bash
+npm run doctor
+npm run generate:page -- --openapi src/views/examples/generator/orders-openapi.json --path /orders --name order --dry-run
+```
+
+先用 [doctor 检查后端配置](./backend-adapter)，再按 [AI 业务开发流程](./ai-workflows) 核对接口、权限和待写文件。预览不会修改项目。
 
 ## 下一步
 

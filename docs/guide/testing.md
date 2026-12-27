@@ -1,95 +1,38 @@
 # 测试体系
 
-## 现状
+## 验证业务项目
 
-::: warning 注意
-项目目前**未安装测试框架**。以下内容为测试体系的规划方案，待后续实现。
-:::
-
-### 计划中的测试框架
-
-- 单元测试：Vitest（`tests/unit/**/*.spec.ts`）
-- E2E 测试：Playwright（`tests/e2e/**/*.spec.ts`）
-
-## 规划的命令
-
-安装测试框架后，在 `antdv-next-admin/` 目录执行：
+原仓库和独立 Starter、Full 项目都可在安装依赖后运行以下检查。Minimal 只提供类型检查、Lint 和构建。
 
 ```bash
-# 单测
-npm run test
-npm run test:unit
+npm run test:unit:run
+npm run type-check
+npm run lint
+npm run build
+```
 
-# 单测覆盖率
-npm run test:unit:coverage
+Vitest 在 Node 环境下执行 `tests/unit/**/*.spec.ts`。生成订单页后，运行 `npm run test:unit:run -- tests/unit/order-generated.spec.ts` 单独验证分页和筛选参数。生成的测试会模拟请求层，接入真实 API 时还需[核对响应和权限](./backend-adapter)。
 
-# E2E
+## 在原仓库运行完整回归
+
+```bash
+npm run test:build
+npx playwright install --only-shell chromium
 npm run test:e2e
-npm run test:e2e:ui
-npm run test:e2e:debug
 ```
 
-## 配置文件规划
+- `test:build` 用 Node.js 测试初始化工具、页面生成、Starter 和生产登录入口。单独验证初始化工具可运行 `npm run test:create`。
+- 首次运行 Playwright 需要安装 Chromium。独立项目不包含原仓库的 Playwright 套件。
+- `playwright.config.ts` 自动构建启用严格 Mock 的静态 Demo，在 `http://127.0.0.1:4177` 启动预览，按 Playwright 默认并发执行。请留出这个端口。浏览器测试覆盖登录回跳、权限、工作台和表格操作。
 
-安装测试框架后需要创建：
+## 排查失败
 
-- Vitest 配置：`vitest.config.ts`
-  - `environment: 'jsdom'`
-  - `include: ['tests/unit/**/*.spec.ts']`
-- Playwright 配置：`playwright.config.ts`
-  - `testDir: './tests/e2e'`
-  - `webServer.command: 'pnpm dev'`
-  - 默认 `baseURL: 'http://localhost:3000'`
-
-## 推荐分层
-
-1. 单元测试：覆盖工具函数、store 纯逻辑、权限判断。
-2. 组件测试：覆盖关键交互（表单校验、弹窗流程、插槽渲染）。
-3. E2E 测试：覆盖登录、动态路由、核心业务链路。
-
-## 最小 CI 落地（PR 级）
-
-```yaml
-name: test
-on:
-  pull_request:
-jobs:
-  verify:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-      - run: npm ci
-      - run: npm run type-check
-      - run: npm run test:unit
-      - run: npx playwright install --with-deps
-      - run: npm run test:e2e
-```
-
-## 用例优先级建议
-
-- P0：`auth` 登录成功/失败、退出登录。
-- P0：`permission` 不同角色菜单与按钮差异。
-- P1：`system.user` 新增、编辑、删除、筛选与分页。
-- P1：`request-auth` 401 刷新与并发重试。
-- P2：多语言切换、主题切换、标签页缓存一致性。
-
-## 安装测试框架
-
-如果需要添加测试支持，可执行：
+只重跑登录回跳测试可用以下命令。
 
 ```bash
-# 安装 Vitest
-pnpm add -D vitest @vue/test-utils jsdom
-
-# 安装 Playwright
-pnpm add -D @playwright/test
+npm run test:e2e -- tests/e2e/login-redirect.spec.ts
 ```
 
-## 相关文档
+失败时在 `node_modules/.cache/antdv-e2e-results/` 查找对应的 `trace.zip`，运行 `npx playwright show-trace <文件路径>` 查看请求、页面和断言。检查跟踪记录是否含有敏感数据后再分享。
 
-- [开发工作流](/guide/development-workflow)
-- [FAQ 与故障排查](/guide/faq)
+[Build 工作流](https://github.com/yelog/antdv-next-admin/blob/main/.github/workflows/build.yml) 在 CI 上使用 Node.js 22 和 pnpm 10 运行检查。

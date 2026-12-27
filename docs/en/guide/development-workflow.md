@@ -2,6 +2,8 @@
 
 This document describes the standard development workflow in the Antdv Next Admin project, including how to add new pages, create components, add Mock APIs, and other common tasks.
 
+For a new business page, [use an AI agent](./ai-workflows) to generate a read-only list and tests from OpenAPI. Follow the manual steps below for existing pages or when no sample is available.
+
 ## Table of Contents
 
 - [Adding a New Page](#adding-a-new-page)

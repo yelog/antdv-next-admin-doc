@@ -4,7 +4,7 @@
 
 **Antdv Next Admin**은 Vue 3, TypeScript, antdv-next 기반의 관리 화면 스캐폴드입니다. Starter에는 로그인, 작업 공간, 조직 및 권한 관리, 시스템 관리가 포함됩니다. 전체 버전에는 예제와 소개 페이지도 있습니다.
 
-Node.js 22.18 이상의 LTS 버전을 사용합니다. `npm create antdv-next-admin`으로 Minimal, Starter, Full 중 하나를 선택하고 새 프로젝트에서 `npm ci`와 `npm run dev`를 실행합니다. `npm run dev:starter`는 원본 저장소에서만 사용합니다. 소스에서 프로젝트를 만드는 방법과 빌드 및 개발 프록시 설정은 [빠른 시작](./getting-started)을 참고하세요.
+Node.js 22.18 이상의 LTS 버전을 사용합니다. `npm create antdv-next-admin@latest`으로 Minimal, Starter, Full 중 하나를 선택하고 새 프로젝트에서 `npm ci`와 `npm run dev`를 실행합니다. `npm run dev:starter`는 원본 저장소에서만 사용합니다. 소스에서 프로젝트를 만드는 방법과 빌드 및 개발 프록시 설정은 [빠른 시작](./getting-started)을 참고하세요.
 
 ## 핵심 기능
 

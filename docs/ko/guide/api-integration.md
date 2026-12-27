@@ -2,6 +2,8 @@
 
 본 문서는 Antdv Next Admin 프로젝트에 백엔드 API를 통합하는 방법에 대해 자세히 설명합니다. Axios 설정, 요청 인터셉터, 오류 처리, 인증 흐름 등이 포함됩니다.
 
+프로젝트의 실제 API를 연동하려면 [백엔드 어댑터를 선택](./backend-adapter)하세요. 아래의 독립적인 Axios 예제는 동작 원리를 설명합니다. 중복 등록을 피하려면 `src/utils/request.ts`의 기존 인증과 토큰 갱신 로직을 사용하세요.
+
 ## 목차
 
 - [HTTP 클라이언트 설정](#http-클라이언트-설정)
@@ -149,42 +151,13 @@ request.post('/api/upload', formData, {
 
 ## 응답 인터셉터
 
-응답 인터셉터는 응답 데이터와 오류를 통합적으로 처리하는 데 사용됩니다.
+공통 클라이언트는 먼저 `backend.normalize`를 호출합니다. 기본 어댑터는 원래 응답을 유지하며 `custom`은 성공 코드 `0`을 `200`으로 변환할 수 있습니다. 요청 메서드는 응답 본문 전체를 반환합니다. 사용자 API는 목록과 전체 건수를 `result.data`에 매핑합니다. 생성된 업무 페이지는 자체 필드 설정을 사용합니다.
 
-### 표준 응답 형식
+```ts
+import { getUserList } from '@/api/user'
 
-프로젝트가 기대하는 백엔드 응답 형식:
-
-```typescript
-interface ApiResponse<T> {
-  code: number      // 상태 코드: 200은 성공을 나타냄
-  data: T          // 응답 데이터
-  message: string  // 메시지
-}
-```
-
-### 응답 인터셉터 구현
-
-```typescript
-request.interceptors.response.use(
-  (response) => {
-    const { data } = response
-    
-    // 표준 응답 형식 처리
-    if (data.code !== 200) {
-      // 비즈니스 오류
-      message.error(data.message || '요청 실패')
-      return Promise.reject(new Error(data.message))
-    }
-    
-    // 데이터 부분 반환
-    return data.data
-  },
-  (error) => {
-    // HTTP 오류 처리
-    return Promise.reject(error)
-  }
-)
+const result = await getUserList({ current: 1, pageSize: 10 })
+const { list, total } = result.data
 ```
 
 ---
@@ -362,65 +335,14 @@ try {
 
 ## Mock에서 실제 API로 전환
 
-### 단계 1: 환경 변수 수정
+`.env.development.local`에서 개발 모의 API와 데모를 끄고 API 기본 주소와 어댑터를 지정한 뒤 개발 서버를 다시 시작합니다. 원본 저장소의 `dev:starter`에는 `.env.starter.local`을 사용합니다. [실제 백엔드 연동](./backend-adapter)에 따라 `npm run doctor`를 실행하고 민감한 데이터를 제거한 응답을 검증하세요. 개발 프록시는 `/api`를 유지합니다. 프로덕션 게이트웨이는 별도로 설정하세요.
 
-```bash
-# .env.development
+```dotenv
 VITE_USE_MOCK=false
-VITE_API_BASE_URL=http://localhost:8080
-```
-
-### 단계 2: Mock 인터셉터 제거 (MSW 사용 시)
-
-프로젝트가 MSW와 같은 Mock 라이브러리를 사용하는 경우 `main.ts`에서 제거해야 합니다:
-
-```typescript
-// main.ts
-// 다음 코드를 제거하거나 주석 처리
-// if (import.meta.env.VITE_USE_MOCK === 'true') {
-//   import('./mock')
-// }
-```
-
-### 단계 3: API 응답 형식 조정
-
-백엔드 반환 형식이 다른 경우 응답 인터셉터를 수정합니다:
-
-```typescript
-request.interceptors.response.use(
-  (response) => {
-    const { data } = response
-    
-    // 다양한 응답 형식에 적응
-    // 형식 A: { code: 200, data: {}, message: '' }
-    // 형식 B: { status: 'success', result: {} }
-    // 형식 C: 데이터를 직접 반환
-    
-    if (data.code === 200 || data.status === 'success') {
-      return data.data || data.result || data
-    }
-    
-    return Promise.reject(new Error(data.message || data.error))
-  }
-)
-```
-
-### 단계 4: CORS 처리
-
-개발 환경에서 `vite.config.ts`에서 프록시를 설정합니다:
-
-```typescript
-export default defineConfig({
-  server: {
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
-        // rewrite: (path) => path.replace(/^\/api/, ''), // /api 접두사를 제거해야 하는 경우
-      },
-    },
-  },
-})
+VITE_DEMO_MODE=false
+VITE_API_BASE_URL=/api
+DEV_API_PROXY_TARGET=http://127.0.0.1:8080
+VITE_BACKEND_ADAPTER=custom
 ```
 
 ---

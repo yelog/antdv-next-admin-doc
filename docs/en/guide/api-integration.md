@@ -2,6 +2,8 @@
 
 This document details how to integrate backend APIs in the Antdv Next Admin project, including Axios configuration, request/response interceptors, error handling, authentication flow, and more.
 
+To connect your application, [choose a backend adapter](./backend-adapter) first. The standalone Axios examples below illustrate the underlying mechanisms. Reuse the authentication and refresh handlers registered in `src/utils/request.ts` to avoid duplicate interceptors.
+
 ## Table of Contents
 
 - [HTTP Client Configuration](#http-client-configuration)
@@ -134,42 +136,13 @@ request.interceptors.response.use(
 
 ## Response Interceptors
 
-Response interceptors are used to process response data and errors uniformly.
+The shared client calls `backend.normalize` first. The default adapter preserves the response. The `custom` adapter can normalize a business success code of `0` to `200`. Request methods return the response envelope. The user API maps rows and totals to `result.data`. Generated pages use their own field mappings.
 
-### Standard Response Format
+```ts
+import { getUserList } from '@/api/user'
 
-The expected backend response format:
-
-```typescript
-interface ApiResponse<T> {
-  code: number      // Status code: 200 means success
-  data: T          // Response data
-  message: string  // Message
-}
-```
-
-### Response Interceptor Implementation
-
-```typescript
-request.interceptors.response.use(
-  (response) => {
-    const { data } = response
-    
-    // Handle standard response format
-    if (data.code !== 200) {
-      // Business error
-      message.error(data.message || 'Request failed')
-      return Promise.reject(new Error(data.message))
-    }
-    
-    // Return data portion
-    return data.data
-  },
-  (error) => {
-    // HTTP error handling
-    return Promise.reject(error)
-  }
-)
+const result = await getUserList({ current: 1, pageSize: 10 })
+const { list, total } = result.data
 ```
 
 ---
@@ -328,29 +301,14 @@ request.interceptors.response.use(
 
 ## Switching from Mock to Real API
 
-### Step 1: Modify Environment Variables
+Disable development mocks and demo mode, set the API base and adapter in `.env.development.local`, then restart the dev server. Use `.env.starter.local` for `dev:starter` in the original repository. Follow [Connect a backend](./backend-adapter) to run `npm run doctor` and check sanitized responses. The development proxy preserves `/api`. Configure a separate production gateway.
 
-```bash
-# .env.development
+```dotenv
 VITE_USE_MOCK=false
-VITE_API_BASE_URL=http://localhost:8080
-```
-
-### Step 2: Configure Proxy
-
-Configure proxy in `vite.config.ts` for development environment:
-
-```typescript
-export default defineConfig({
-  server: {
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
-      },
-    },
-  },
-})
+VITE_DEMO_MODE=false
+VITE_API_BASE_URL=/api
+DEV_API_PROXY_TARGET=http://127.0.0.1:8080
+VITE_BACKEND_ADAPTER=custom
 ```
 
 ---

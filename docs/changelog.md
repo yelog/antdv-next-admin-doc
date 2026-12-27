@@ -4,6 +4,13 @@
 
 ---
 
+## create-antdv-next-admin@0.2.0
+
+此版本为 [Starter 和 Full](./guide/getting-started#npm-create) 新增后端适配、接入检查和 AI 辅助页面开发。原仓库使用 Vitest、Node.js 和 Playwright 运行[自动化测试](./guide/testing)。
+
+- [接入真实后端](./guide/backend-adapter) `VITE_BACKEND_ADAPTER` / `npm run doctor`
+- [用 AI 开发业务页](./guide/ai-workflows) `npm run generate:page -- --openapi`
+
 ## [1.0.0] - 2024-01-15
 
 首个正式发布版本。
@@ -184,25 +191,6 @@ feat(user): 新增用户导入功能
 
 Closes #123
 ```
-
----
-
-## 版本规划
-
-### [1.1.0] - 计划中
-
-- [ ] 暗黑模式完善
-- [ ] 移动端适配优化
-- [ ] 更多 Pro 组件
-- [ ] 单元测试覆盖
-- [ ] E2E 测试
-
-### [1.2.0] - 计划中
-
-- [ ] 微前端架构支持
-- [ ] 国际化完善（ja/ko 全量翻译）
-- [ ] 性能监控面板
-- [ ] AI 助手集成
 
 ---
 

@@ -27,6 +27,8 @@ export const ko = defineConfig({
           items: [
             { text: "프로젝트 소개", link: "/ko/guide/introduction" },
             { text: "빠른 시작", link: "/ko/guide/getting-started" },
+            { text: "실제 백엔드 연동", link: "/ko/guide/backend-adapter" },
+            { text: "AI로 업무 페이지 개발", link: "/ko/guide/ai-workflows" },
             { text: "프로젝트 구조", link: "/ko/guide/project-structure" },
           ],
         },
@@ -46,6 +48,7 @@ export const ko = defineConfig({
           items: [
             { text: "개발 워크플로우", link: "/ko/guide/development-workflow" },
             { text: "API 통합", link: "/ko/guide/api-integration" },
+            { text: "테스트", link: "/ko/guide/testing" },
             { text: "유틸리티", link: "/ko/guide/utils" },
             { text: "공통 컴포넌트", link: "/ko/guide/common-components" },
             { text: "Composables", link: "/ko/guide/composables" },
